@@ -17,3 +17,10 @@ services:
     working_dir: /data
     volumes:
       - ./src:/data # phpdoc defines a volume at /data, se we can’t select a subfolder
+  claude_dsn:
+    build: ./docker/claude
+    command: sleep infinity
+    volumes:
+      - .:/app
+    working_dir: /app
+

@@ -42,7 +42,7 @@ jobs:
         run: mkdir -p ./docs
       - name: Run deptrac
         continue-on-error: true
-        run: vendor/bin/deptrac analyse --formatter=graphviz-image --output docs/diagram.png
+        run: vendor/bin/deptrac analyse -c dev/deptrac/deptrac.yaml --formatter=graphviz-image --output docs/diagram.png
       - name: Run phpdoc
         run: |
           cp dev/phpdoc/phpdoc.dist.xml .

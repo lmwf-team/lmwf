@@ -7,6 +7,7 @@ function all_fn {
     "$sdir/phpcs.bash"
     "$sdir/phpstan.bash"
     "$sdir/phpunit.bash"
+    "$sdir/deptrac.bash"
 }
 
 all_fn

@@ -1,6 +1,5 @@
 #!/bin/bash
-# Used for local development, not for CI. For CI, check /dev/psr12.sh.
+
 set -euo pipefail
 
-docker compose exec lmwf_dsn phpcs -n src
-docker compose exec lmwf_dsn phpcs -n --exclude=PSR1.Classes.ClassDeclaration tests
+docker compose exec lmwf_dsn dev/psr12.sh

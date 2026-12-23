@@ -1,6 +1,6 @@
 deptrac:
   paths:
-    - ./src
+    - ../../src
   exclude_files: ~
   layers:
     -
@@ -38,7 +38,7 @@ deptrac:
       collectors:
         -
           type: directory
-          value: File/
+          value: ./src/File
     -
       name: Form
       collectors:
@@ -57,6 +57,18 @@ deptrac:
         -
           type: class
           value: Kernel
+    -
+      name: Profiling
+      collectors:
+        -
+          type: directory
+          value: ./src/Profiling
+    -
+      name: Repo
+      collectors:
+        -
+          type: directory
+          value: ./src/Repo
     -
       name: SearchEngine
       collectors:
@@ -79,21 +91,20 @@ deptrac:
     Conf:
       - DataStructures
       - ErrorHandling
+      - Http
+      - Repo
     Constraint:
       - DataStructures
+      - ErrorHandling
     Database:
       - Constraint
       - DataStructures
-    Validation:
-      - Constraint
-    Http:
-      - Conf
-      - DataStructures
+    DataStructures:
       - ErrorHandling
-      - Session
+    ErrorHandling:
+      - Profiling
     File:
       - Conf
-      - Constraint
       - DataStructures
     Form:
       - Conf
@@ -102,9 +113,27 @@ deptrac:
       - ErrorHandling
       - File
       - Session
+    Http:
+      - DataStructures
+      - ErrorHandling
+      - Repo
+      - Session
     Kernel:
       - Conf
       - DataStructures
       - ErrorHandling
+      - Http
+    Profiling: ~
+    Repo:
+      - Constraint
+      - DataStructures
+    SearchEngine: ~
     Session:
       - DataStructures
+    Validation:
+      - Constraint
+  # Known violations, to be fixed. Do not add new ones.
+  skip_violations:
+    # @todo Move ErrorControllerConf to Http: Conf and Http depend on each other because of it.
+    LMWF\Http\DataStructures\HttpConf:
+      - LMWF\Conf\ErrorControllerConf

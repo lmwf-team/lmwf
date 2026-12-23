@@ -8,7 +8,7 @@
             "name": "Debug test case",
             "type": "php",
             "request": "launch",
-            "program": "phpunit ${relativeFile}",
+            "program": "phpunit -c dev/phpunit/phpunit.xml ${relativeFile}",
             "cwd": "${workspaceRoot}/.",
             "port": 9003
         },
