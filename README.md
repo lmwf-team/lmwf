@@ -15,28 +15,106 @@ Lightweight web framework that doesn’t require tons of dependencies and keeps 
 
 ## Overview
 
+This document provides a description of the project: its goals, its constraints (core values), and the way it implement these goals and constraints (guidelines).
+
+## Modules
+
 LMWF is composed of multiple modules. The following image is an overview of its modules. As it is dynamically generated, it is guaranteed to be up-to-date.
 
 ![Modules of LMWF](https://lmwf-team.github.io/lmwf/diagram.png)
 
-# Security
+## Security
 
  - Deactivate `display_errors` and `display_warnings` in PHP settings. LMWF does not take care of that for you.
 
-# Style
+## Project Guide
 
-## Files and namespaces
+### Definitions
 
-The content of the library is contained inside the `src` folder. This is the primary target of our security policy.
+User: The user of the web application.
+Developer: A person working on the web application's code.
+Simple Web Application: A server-rendered, database-backed PHP website.
 
-Inside this folder, the content is divided into subfolders corresponding to namespaces. Each namespace, at this level, corresponds to a specific feature that can be used and understood independently from the rest.
+### Project summary
 
-The content of the library is entirely made of PHP classes adhering to the PSR standard of defining one class per file (expect for result-type classes, although this exception to the rule could be removed in the future).
+LMWF is a project that intends to provide a framework for building reliable simple web applications, while avoiding some of the pitfalls other more popular and powerful web framework fell into, including: being too complex with a codebase too important, modifying known tools in obscure ways (e.g. adding scripts to Composer to modify its behavior) requiring too many dependencies and PHP extensions (Doctrine...).
 
-Those
+Its goal is not to provide an ORM or a query builder.
 
-## Exceptions
+Support for a custom templating engine is planned, as well as tools to facilitate PDO connections and interactions with the database (connecting to the database, creating the tables, updating the schema).
 
-We avoid using exceptions to handle logics as much as possible. This means that when the code throws exception, it is not meant to be handled, but rather signifies an issue that needs to be fixed with the code (for instance, instantiating a struct with invalid paremeters). But this is still WIP.
+### Provided features
 
-When we do throw exception, we usually rely on PHP built-in exception with a custom code defined in the enum ExceptionCode. Each thrown exception thus has a unique code that can be referenced against in Exceptioncode.
+- A powerful type system, allowing validation of PHP variables based on a developer-defined format and a list of violations in case it is not valid, as well as conversion between user-submitted values, values used in the web application's own code, and values in the format needed by PDO for interacting with the database.
+- A way to transform user-submitted data into the correct format after validation, to extract violations from the user-submitted data if the data does not fit the model defined by the developer, and to report CSRF violations.
+- A way to transform data for use in a PDO statement, or to transform data received from the database into the format used in the web application's own code.
+- A dependency injection initializer.
+- The library is configurable with a JSON file, that can be overriden with a non-committed local file.
+- The library provides a robust routing system, making it possible to simplify the PHP code by configuring the app's routing in the configuration file, including specifiying users allowed to access certain routes, wildcard routes, and parameters.
+- Utility classes, including immutable arrays.
+
+### Working on the library
+
+If you want to run the library outside an existing web app (i.e. use this repo directly), you can use Docker.
+
+```
+# from the repository's root directory
+docker compose up -d
+./docker/composer.bash install
+./docker/all.bash
+```
+
+### Core Values
+
+1. The library strives for availability, which explains the emphasis on a minimal size, number of dependencies and explains why PHP was chosen. PHP is widely available on web servers and hosting platforms. In addition, it is a simple language to learn (though it is harder to write clean code with it). The only exception is the version of PHP, which aims to be always the latest available version.
+2. The project also aims for simplicity, so that it is easier to be used and mastered (and potentially, contributed by) by developers. This means the code's quantity needs to remain minimal, so that a developer can follow a request from entry point to repsonse by reading ordinary PHP.
+3. In line with value #2, project must not modify Composer's behavior or provide complicated CLI tools particularly for code generation, unlike Symfony and Laravel. The code should be written by the developer directly (or by an AI), if it needs to be automated this could be a bad sign. 
+4. In line with value #2, the project must not abstract SQL.
+5. Errors are caught are early as possible (static first, then boot, then as early as possible at runtime), with a particular emphasis on static checking.
+6. Security-by-default: the library should only offer the most secure variants it has, and let the developer opt-out explicitely on a case-by-case basis.
+7. Guidelines should be statically enforceable, to the extent it is possible.
+
+### Development guideline
+
+#### Repository layout
+
+- `src/`: the library's code. `tests/`: its tests.
+- `dev/`: development tools, meaning the scripts that run them and their configuration. They must not depend on Docker, as they are also used by the CI and the Git hooks.
+- `docker/`: anything specific to Docker, including helper scripts. The only exception is `compose.yaml`, which stays at the root. When a script exists in `dev/`, its Docker helper must only call it, so that each command is defined once.
+
+#### Coding
+
+- Prefer final classes. Checked by ergebnis/phpstan-rules's "final". (@todo)
+- Prefer immutable classes, make classes readonly. Checked by @todo.
+- Use `declare(strict_types=1)` at the top of every PHP file. Checked by ergebnis's "declareStrictTypes".
+- Adhere to PSR-12 coding standard. @todo
+- Follow the PSR-4 organisation. @todo PHP-CS-Fixer
+- Use return types rather than exceptions as much as possible. @todo
+- Runtime errors should be limited, attempt to have as much as possible validable statically.
+
+### Module
+
+- The library's core code is divided into modules, one per folder in `src/` (except Kernel, which is a single class). Dependencies between these modules are defined in `dev/deptrac/deptrac.yaml` and checked with deptrac (`dev/deptrac.sh`). This provides automatically generated documentation. @todo Check module dependencies CI, make it fail in case of failure.
+- Every class must belong to a module, and modules must not depend on each other in a circular way. When adding a module, add it to both `dev/deptrac/deptrac.yaml` and the table below.
+- A module is meant to correspond to a feature or group of features available to the developer that makes sense in itself and not only in the context of another module.
+
+| Module | Description |
+| --- | --- |
+| Conf | Loads and validates the app's JSON configuration, including its routes. |
+| Constraint | Models describing the expected type and constraints of data. |
+| Database | Converts data between the app's format and the database's (PDO) format. |
+| DataStructures | Immutable collections and small value objects (slug, filename...). |
+| ErrorHandling | Logging, exception codes and base exceptions. |
+| File | Uploaded files and image thumbnails. |
+| Form | Transforms submitted form data into the app's format, and checks CSRF tokens. |
+| Http | Routing, controllers, access control, and request/response handling. |
+| Kernel | Entry point: initializes the configuration, the container, logging and error handling. |
+| Profiling | Time measurements. |
+| Repo | Interface for retrieving persisted entities. |
+| SearchEngine | Ranks results against a search query. |
+| Session | Session data: current user, CSRF token, flash messages. |
+| Validation | Validates data against Constraint models and lists the violations. |
+
+## Scripting
+
+1. Scripts written in bash must use `set -euo pipefail` and use absolute paths when ambiguities are possible.
