@@ -18,6 +18,7 @@ use LMWF\Http\DataStructures\RouteDef;
 use LMWF\Http\DataStructures\PageConf;
 use LMWF\Http\DataStructures\RootRouteDef;
 use LMWF\Kernel;
+use LMWF\Session\SessionConf;
 use LMWF\Session\SessionManager;
 use LMWF\Tests\Example\Role;
 use LMWF\Tests\Example\RoleProvider;
@@ -122,7 +123,7 @@ final class HttpRequestHandlerTest extends TestCase
                 ),
                 roleProviderFqcn: RoleProvider::class,
             ),
-            SessionManager::class => new SessionManager([]),
+            SessionManager::class => new SessionManager(new SessionConf(), []),
         ],);
 
         $this->handler = $this->getService(HttpRequestHandler::class);

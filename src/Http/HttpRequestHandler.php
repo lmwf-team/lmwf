@@ -156,8 +156,16 @@ final class HttpRequestHandler
         http_response_code($response->getStatusCode());
 
         foreach ($response->getHeaders() as $headerName => $headerValues) {
-            header($headerName . ': ' . implode(', ', $headerValues));
-        };
+            if ('set-cookie' === strtolower($headerName)) {
+                // Cookies cannot be merged in one header, and must not replace
+                // those already set by PHP, such as the session's.
+                foreach ($headerValues as $headerValue) {
+                    header("$headerName: $headerValue", replace: false);
+                }
+            } else {
+                header($headerName . ': ' . implode(', ', $headerValues));
+            }
+        }
 
         echo $response->getBody()->__toString();
     }

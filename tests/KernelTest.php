@@ -15,6 +15,7 @@ use LMWF\Form\Transformer\StringTransformer;
 use LMWF\Http\HttpRequestHandler;
 use LMWF\Kernel;
 use LMWF\KernelConf;
+use LMWF\Session\SessionConf;
 use LMWF\Session\SessionManager;
 use LMWF\Tests\Example\AppConf;
 use LMWF\Tests\Example\LocalConf;
@@ -39,7 +40,7 @@ final class KernelTest extends TestCase
     public function testAccessDependsOnRoles(): void
     {
         foreach ([RoleProvider::ADMIN_USERNAME => 200, 'someone' => 403] as $username => $expectedStatus) {
-            $session = new SessionManager([]);
+            $session = new SessionManager(new SessionConf(), []);
             $session->setCurrentUsername($username);
             $handler = $this->initKernel(AppConf::kernel(), null, $session)->get(HttpRequestHandler::class);
 
@@ -107,13 +108,13 @@ final class KernelTest extends TestCase
     private function initKernel(
         KernelConf $kernelConf,
         ?FileConf $fileConf,
-        SessionManager $session = new SessionManager([]),
+        SessionManager $session = new SessionManager(new SessionConf(), []),
     ): ContainerInterface {
         return Kernel::init(
             $kernelConf,
             AppConf::http(),
             $fileConf,
-            [
+            containerDefinitions: [
                 LocalConf::class => AppConf::local(),
                 SessionManager::class => $session,
             ],

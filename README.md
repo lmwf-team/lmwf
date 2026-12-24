@@ -62,12 +62,14 @@ $container = Kernel::init(
     AppConf::kernel(),
     AppConf::http(),
     AppConf::file(), // Only if the app handles uploaded files.
-    [LocalConf::class => AppConf::local()], // The app's own settings and services.
+    containerDefinitions: [LocalConf::class => AppConf::local()], // The app's own settings and services.
 );
 $container->get(HttpRequestHandler::class)->respondToOngoingRequest();
 ```
 
 `AppConf` and `LocalConf` belong to the app, not to the library. There is a complete example in [tests/Example](./tests/Example), including values that must not be committed (`conf.local.php`).
+
+Sessions are secure by default. In particular, the session cookie is only sent through HTTPS: pass a `SessionConf` to `Kernel::init()` to change it. Use `SessionManager::setCurrentUsername()` to log a user in and `SessionManager::logOut()` to log them out, as they also renew the session ID.
 
 The app also defines the roles of its users, with an enum implementing `IRole`, and tells which ones the current user has, with a class implementing `IRoleProvider`.
 

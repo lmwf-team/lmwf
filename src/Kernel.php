@@ -11,6 +11,7 @@ use LMWF\File\FileConf;
 use LMWF\File\FileService;
 use LMWF\Form\FormFactory;
 use LMWF\Http\DataStructures\HttpConf;
+use LMWF\Session\SessionConf;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -37,6 +38,7 @@ final class Kernel
      * exception.
      *
      * @param ?FileConf $fileConf Only needed if the app handles uploaded files.
+     * @param SessionConf $sessionConf Secure by default.
      * @param array<string, object> $containerDefinitions The app's own
      * services, including the objects storing its own settings.
      * @param ?LoggerInterface $logger A logger to initialize the Log class
@@ -46,6 +48,7 @@ final class Kernel
         KernelConf $kernelConf,
         HttpConf $httpConf,
         ?FileConf $fileConf = null,
+        SessionConf $sessionConf = new SessionConf(),
         array $containerDefinitions = [],
         ?LoggerInterface $logger = null,
         bool $setCustomErrorHandler = true,
@@ -58,6 +61,7 @@ final class Kernel
         $containerDefinitions += [
             KernelConf::class => $kernelConf,
             HttpConf::class => $httpConf,
+            SessionConf::class => $sessionConf,
         ];
         if (null !== $fileConf) {
             $containerDefinitions += [

@@ -23,7 +23,8 @@ final class CsrfTransformer implements IFormTransformer
         if (!key_exists(self::CSRF_FORM_ELEMENT_NAME, $parsedPayload)) {
             throw new MissingInputException(self::CSRF_FORM_ELEMENT_NAME);
         }
-        if ($this->session->getCsrf() !== $parsedPayload[self::CSRF_FORM_ELEMENT_NAME]) {
+        $submittedCsrf = $parsedPayload[self::CSRF_FORM_ELEMENT_NAME];
+        if (!is_string($submittedCsrf) || !hash_equals($this->session->getCsrf(), $submittedCsrf)) {
             throw new WrongCsrfException();
         }
 

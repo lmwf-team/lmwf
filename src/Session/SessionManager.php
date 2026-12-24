@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LMWF\Session;
 
 use LMWF\DataStructures\Exceptions\UnexpectedPropertyType;
+use RuntimeException;
 use UnexpectedValueException;
 
 /**
@@ -30,15 +31,24 @@ final class SessionManager
     private array $data;
 
     /**
+     * False if the data is not stored in an actual PHP session (CLI, tests).
+     */
+    private readonly bool $isPhpSession;
+
+    /**
      * @todo Magic string.
      * @param null|array<string, scalar> $data
      */
-    public function __construct(?array $data = null)
+    public function __construct(SessionConf $conf, ?array $data = null)
     {
         if (null !== $data || 'cli' === php_sapi_name()) {
+            $this->isPhpSession = false;
             $this->data = $data ?? [];
         } else {
-            session_start();
+            $this->isPhpSession = true;
+            if (!session_start($conf->toPhpOptions())) {
+                throw new RuntimeException('Could not start the session.');
+            }
             $this->data =& $_SESSION;
         }
     }
@@ -84,11 +94,26 @@ final class SessionManager
     }
 
     /**
-     * @todo Should not accept null.
+     * Logs the user in. Must be called before sending the response.
+     *
+     * The session ID and the CSRF token are renewed, so that those known before
+     * logging in, potentially by an attacker, cannot be used afterwards.
      */
-    public function setCurrentUsername(?string $username): void
+    public function setCurrentUsername(string $username): void
     {
+        $this->renewId();
+        unset($this->data[self::CSRF]);
         $this->data[self::CURRENT_USERNAME_KEY] = $username;
+    }
+
+    /**
+     * Logs the user out and deletes all the data of the session. Must be called
+     * before sending the response.
+     */
+    public function logOut(): void
+    {
+        $this->data = [];
+        $this->renewId();
     }
 
     public function setCustom(string $key, mixed $value): void
@@ -131,5 +156,15 @@ final class SessionManager
 
         $this->data[self::MESSAGES] = [];
         return [];
+    }
+
+    /**
+     * Changes the session ID and deletes the session stored under the old one.
+     */
+    private function renewId(): void
+    {
+        if ($this->isPhpSession && !session_regenerate_id(delete_old_session: true)) {
+            throw new RuntimeException('Could not renew the session ID.');
+        }
     }
 }
