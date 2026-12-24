@@ -39,8 +39,8 @@ final class RouteDefTest extends TestCase
 
     public function testWithInvalidRoles(): void
     {
-        $this->expectExceptionCode(ExceptionCode::HTTP_DATASTRUCTURES_ROUTEDEF_ROLE_IS_NOT_A_STRING->value);
-        new RouteDef(roles: [1]);
+        $this->expectExceptionCode(ExceptionCode::HTTP_DATASTRUCTURES_ROUTEDEF_ROLE_IS_NOT_AN_IROLE->value);
+        new RouteDef(roles: ['ADMIN']);
     }
 
     public function testWithEmptyRoles(): void

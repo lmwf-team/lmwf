@@ -12,6 +12,7 @@ use LMWF\Http\DataStructures\Access;
 use LMWF\Http\DataStructures\Inherit;
 use LMWF\Http\DataStructures\PageConf;
 use LMWF\Http\DataStructures\RouteDef;
+use LMWF\Http\Security\IRole;
 use OutOfBoundsException;
 
 /**
@@ -54,7 +55,7 @@ final readonly class Route
     public string $path;
 
     /**
-     * @var non-empty-list<string>|Access $roles Roles allowed to access the
+     * @var non-empty-list<IRole>|Access $roles Roles allowed to access the
      * route, inheritance being resolved.
      */
     public array|Access $roles;

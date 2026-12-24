@@ -19,6 +19,8 @@ use LMWF\Http\DataStructures\PageConf;
 use LMWF\Http\DataStructures\RootRouteDef;
 use LMWF\Kernel;
 use LMWF\Session\SessionManager;
+use LMWF\Tests\Example\Role;
+use LMWF\Tests\Example\RoleProvider;
 use LMWF\Tests\Factory\PageParamFactory;
 use LMWF\Tests\Mocks\Controller1;
 use LMWF\Tests\Mocks\Controller2;
@@ -39,7 +41,7 @@ final class HttpRequestHandlerTest extends TestCase
     const BASE_URL = 'http://localhost';
     const HOME_PAGE_TITLE = 'Home Page';
     const HOME_PAGE_CONTROLLER = Controller1::class;
-    const HOME_ROLES = ['ADMIN', 'VISITOR'];
+    const HOME_ROLES = [Role::Admin, Role::Visitor];
     const HOME_PAGE_IS_INDEXED = true;
     const HOME_PAGE_IS_IN_HIERARCHY = true;
     const LOGIN_SEG = 'login';
@@ -47,7 +49,7 @@ final class HttpRequestHandlerTest extends TestCase
     const LOGIN_PAGE_CONTROLLER = Controller2::class;
     const LOGIN_IS_INDEXED = false;
     const LOGIN_IS_IN_HIERARCHY = true;
-    const LOGIN_ROLES = ['VISITOR'];
+    const LOGIN_ROLES = [Role::Visitor];
     const PROFILE_SEG = 'profile';
     const PROFILE_PAGE_TITLE_FMT = 'Profile of {{ name }}';
     const PROFILE_PAGE_CONTROLLER = Controller2::class;
@@ -100,7 +102,7 @@ final class HttpRequestHandlerTest extends TestCase
                             isInHierarchy: self::PROFILE_IS_IN_HIERARCHY,
                         ),
                         self::ADMIN_SEG => new RouteDef(
-                            roles: ['ADMIN'],
+                            roles: [Role::Admin],
                             children: [
                                 // Does not define roles on purpose.
                                 self::ADMIN_USERS_SEG => new RouteDef(
@@ -118,6 +120,7 @@ final class HttpRequestHandlerTest extends TestCase
                     NotFoundController::class,
                     NotAuthenticatedController::class,
                 ),
+                roleProviderFqcn: RoleProvider::class,
             ),
             SessionManager::class => new SessionManager([]),
         ],);

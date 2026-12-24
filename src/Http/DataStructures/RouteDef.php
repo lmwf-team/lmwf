@@ -6,6 +6,7 @@ namespace LMWF\Http\DataStructures;
 
 use InvalidArgumentException;
 use LMWF\ErrorHandling\ExceptionCode;
+use LMWF\Http\Security\IRole;
 
 /**
  * Associates a page configuration or null to a consecutive set of HTTP path
@@ -39,7 +40,7 @@ final readonly class RouteDef
      * @param list<null|PageConf> $params Route configuration
      * for each index of the last received route parameter.
      * @param array<string, self> $children The child routes as an array of route definitions, indexed by the path segment through which they are accessed.
-     * @param non-empty-list<string>|Access|Inherit $roles Roles allowed to access
+     * @param non-empty-list<IRole>|Access|Inherit $roles Roles allowed to access
      * this route, and its descendants unless they are more restrictive.
      * @param bool|Inherit $isIndexed Whether search engines can index the pages
      * of this route.
@@ -95,10 +96,10 @@ final readonly class RouteDef
             );
         }
         foreach ($roles as $role) {
-            if (!is_string($role)) {
+            if (!$role instanceof IRole) {
                 throw new InvalidArgumentException(
-                    "A role must be a string (Found role equal to '$role'.)",
-                    ExceptionCode::HTTP_DATASTRUCTURES_ROUTEDEF_ROLE_IS_NOT_A_STRING->value,
+                    'A role must be a case of an enum implementing IRole, but found a value of type ' . get_debug_type($role) . '.',
+                    ExceptionCode::HTTP_DATASTRUCTURES_ROUTEDEF_ROLE_IS_NOT_AN_IROLE->value,
                 );
             }
         }

@@ -69,6 +69,10 @@ $container->get(HttpRequestHandler::class)->respondToOngoingRequest();
 
 `AppConf` and `LocalConf` belong to the app, not to the library. There is a complete example in [tests/Example](./tests/Example), including values that must not be committed (`conf.local.php`).
 
+The app also defines the roles of its users, with an enum implementing `IRole`, and tells which ones the current user has, with a class implementing `IRoleProvider`.
+
+PHPStan checks most of the configuration, but not everything: for instance, that a route is not accessible to more roles than its parent. This is checked when the configuration is created, so add a test to your app that calls each method of `AppConf`.
+
 ### Working on the library
 
 If you want to run the library outside an existing web app (i.e. use this repo directly), you can use Docker.

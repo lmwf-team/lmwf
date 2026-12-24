@@ -9,12 +9,13 @@ use LMWF\Http\DataStructures\PageConf;
 use LMWF\Http\DataStructures\RootRouteDef;
 use LMWF\Http\DataStructures\RouteDef;
 use LMWF\Http\Routing\Route;
+use LMWF\Http\Security\IRole;
 
 final readonly class RouteFactory
 {
     /**
      * @param array<string, RouteDef> $children
-     * @param non-empty-list<string>|Access $roles
+     * @param non-empty-list<IRole>|Access $roles
      */
     public static function createRootDef(
         array $children = [],

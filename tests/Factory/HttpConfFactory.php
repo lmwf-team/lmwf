@@ -6,6 +6,7 @@ namespace LMWF\Tests\Factory;
 
 use LMWF\Http\DataStructures\ErrorControllerConf;
 use LMWF\Http\DataStructures\HttpConf;
+use LMWF\Tests\Example\RoleProvider;
 use LMWF\Tests\Mocks\RandomErrorController;
 
 final readonly class HttpConfFactory
@@ -23,6 +24,7 @@ final readonly class HttpConfFactory
                 RandomErrorController::class,
                 RandomErrorController::class,
             ),
+            roleProviderFqcn: RoleProvider::class,
         );
     }
 }

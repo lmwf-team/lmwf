@@ -49,7 +49,7 @@ final readonly class AppConf
                 page: new PageConf(Controller1::class, 'Home'),
                 children: [
                     'admin' => new RouteDef(
-                        roles: ['ADMIN'],
+                        roles: [Role::Admin],
                         isIndexed: false,
                         children: [
                             // Inherits the settings of "admin". The page is
@@ -71,6 +71,7 @@ final readonly class AppConf
                 notFoundFqcn: NotFoundController::class,
                 notLoggedInFqcn: NotAuthenticatedController::class,
             ),
+            roleProviderFqcn: RoleProvider::class,
         );
     }
 

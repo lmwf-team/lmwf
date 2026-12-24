@@ -6,6 +6,7 @@ namespace LMWF\Http\DataStructures;
 
 use InvalidArgumentException;
 use LMWF\ErrorHandling\ExceptionCode;
+use LMWF\Http\Security\IRole;
 
 /**
  * The definition of the root route, ancestor of all the others.
@@ -18,7 +19,7 @@ final readonly class RootRouteDef
     public RouteDef $def;
 
     /**
-     * @param non-empty-list<string>|Access $roles Roles allowed to access the
+     * @param non-empty-list<IRole>|Access $roles Roles allowed to access the
      * root route, and its descendants unless they are more restrictive.
      * @param array<string, RouteDef> $children The child routes, indexed by the
      * path segment through which they are accessed.
@@ -44,7 +45,7 @@ final readonly class RootRouteDef
     /**
      * Checks that no route is accessible to users who cannot access its parent.
      *
-     * @param non-empty-list<string>|Access $roles The roles of the definition,
+     * @param non-empty-list<IRole>|Access $roles The roles of the definition,
      * once inheritance has been resolved.
      */
     private function checkChildrenAccess(RouteDef $def, array|Access $roles, string $path): void
@@ -60,10 +61,10 @@ final readonly class RootRouteDef
                         ExceptionCode::HTTP_DATASTRUCTURES_ROOTROUTEDEF_CHILD_LESS_RESTRICTIVE_THAN_PARENT->value,
                     );
                 }
-                $addedRoles = array_diff($childRoles, $roles);
+                $addedRoles = array_filter($childRoles, fn ($role) => !in_array($role, $roles, strict: true));
                 if ([] !== $addedRoles) {
                     throw new InvalidArgumentException(
-                        "The route definition '$childPath' allows roles its parent does not: '" . implode("', '", $addedRoles) . "'.",
+                        "The route definition '$childPath' allows roles its parent does not: '" . implode("', '", array_map(fn ($role) => $role->name, $addedRoles)) . "'.",
                         ExceptionCode::HTTP_DATASTRUCTURES_ROOTROUTEDEF_CHILD_LESS_RESTRICTIVE_THAN_PARENT->value,
                     );
                 }

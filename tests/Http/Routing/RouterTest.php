@@ -21,6 +21,7 @@ use LMWF\Http\Factory\PageFactory;
 use LMWF\Http\Routing\EntPageTitleFormatter;
 use LMWF\Http\Routing\FormatErr;
 use LMWF\Http\Routing\Router;
+use LMWF\Tests\Example\Role;
 use LMWF\Tests\Factory\PageParamFactory;
 use LMWF\Tests\Factory\RouteFactory;
 use LMWF\Tests\Mocks\ContainerMock;
@@ -149,7 +150,7 @@ final class RouterTest extends TestCase
     public function testSettingsAreInherited(): void
     {
         $rootDef = RouteFactory::createRootDef([
-            'admin' => new RouteDef(roles: ['ADMIN'], isIndexed: false, isInHierarchy: false, children: [
+            'admin' => new RouteDef(roles: [Role::Admin], isIndexed: false, isInHierarchy: false, children: [
                 'users' => new RouteDef(children: [
                     '*' => new RouteDef(),
                     'indexed' => new RouteDef(isIndexed: true),
@@ -160,13 +161,13 @@ final class RouterTest extends TestCase
 
         foreach (['/admin', '/admin/users', '/admin/users/1'] as $path) {
             $route = $this->getRoute($rootDef, $path);
-            self::assertSame(['ADMIN'], $route->roles);
+            self::assertSame([Role::Admin], $route->roles);
             self::assertFalse($route->isIndexed);
             self::assertFalse($route->isInHierarchy);
         }
 
         $indexedRoute = $this->getRoute($rootDef, '/admin/users/indexed');
-        self::assertSame(['ADMIN'], $indexedRoute->roles);
+        self::assertSame([Role::Admin], $indexedRoute->roles);
         self::assertTrue($indexedRoute->isIndexed);
         self::assertFalse($indexedRoute->isInHierarchy);
 

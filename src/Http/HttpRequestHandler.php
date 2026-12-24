@@ -13,7 +13,7 @@ use LMWF\Http\Controller\Issue\RoutingParamIssue;
 use LMWF\Http\DataStructures\HttpConf;
 use LMWF\Http\Routing\Router;
 use LMWF\Http\Security\CspNonce;
-use LMWF\Session\SessionManager;
+use LMWF\Http\Security\IRole;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -35,7 +35,6 @@ final class HttpRequestHandler
         private ContainerInterface $container,
         private HttpConf $httpConf,
         private Router $router,
-        private SessionManager $session,
         private CspNonce $cspNonce,
     ) {
     }
@@ -87,21 +86,8 @@ final class HttpRequestHandler
         Log::info("Request matches route with controller \"{$controllerFqcn}\".");
         $controller = $this->container->get($controllerFqcn);
 
-        // @todo Add real role system
-        $userRoles = $this->session->isUserLoggedIn() ? ['ADMIN'] : ['VISITOR'];
-
-        if (is_array($route->roles)) {
-            Log::info("Route roles are \"" . implode(",", $route->roles) . "\".");
-            $isAllowed = false;
-            foreach ($userRoles as $role) {
-                if (in_array($role, $route->roles, strict: true)) {
-                    $isAllowed = true;
-                    break;
-                }
-            }
-            if (!$isAllowed) {
-                return new ControllerIssue(ControllerIssueCode::AccessDenied);
-            }
+        if (is_array($route->roles) && !$this->hasCurrentUserAnyRole($route->roles)) {
+            return new ControllerIssue(ControllerIssueCode::AccessDenied);
         }
 
         $response = $controller->generateResponse(
@@ -134,6 +120,16 @@ final class HttpRequestHandler
         return $controller->generateResponse($request, [
             'throwable_hash' => $hash,
         ]);
+    }
+
+    /**
+     * @param non-empty-list<IRole> $allowedRoles
+     */
+    private function hasCurrentUserAnyRole(array $allowedRoles): bool
+    {
+        Log::info('Route roles are "' . implode(',', array_map(fn ($role) => $role->name, $allowedRoles)) . '".');
+        $userRoles = $this->container->get($this->httpConf->roleProviderFqcn)->getCurrentUserRoles();
+        return array_any($userRoles, fn ($role) => in_array($role, $allowedRoles, strict: true));
     }
 
     private function addCspSources(ResponseInterface $response): ResponseInterface

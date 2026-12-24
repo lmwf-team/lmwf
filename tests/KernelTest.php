@@ -18,6 +18,7 @@ use LMWF\KernelConf;
 use LMWF\Session\SessionManager;
 use LMWF\Tests\Example\AppConf;
 use LMWF\Tests\Example\LocalConf;
+use LMWF\Tests\Example\RoleProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -33,6 +34,18 @@ final class KernelTest extends TestCase
         self::assertSame(200, $handler->generateResponse(new ServerRequest('GET', '/'))->getStatusCode());
         self::assertSame(403, $handler->generateResponse(new ServerRequest('GET', '/admin/users/1'))->getStatusCode());
         self::assertSame(404, $handler->generateResponse(new ServerRequest('GET', '/unknown'))->getStatusCode());
+    }
+
+    public function testAccessDependsOnRoles(): void
+    {
+        foreach ([RoleProvider::ADMIN_USERNAME => 200, 'someone' => 403] as $username => $expectedStatus) {
+            $session = new SessionManager([]);
+            $session->setCurrentUsername($username);
+            $handler = $this->initKernel(AppConf::kernel(), null, $session)->get(HttpRequestHandler::class);
+
+            $response = $handler->generateResponse(new ServerRequest('GET', '/admin/users/1'));
+            self::assertSame($expectedStatus, $response->getStatusCode(), "Unexpected status for '$username'.");
+        }
     }
 
     public function testAppSettingsAreAvailable(): void
@@ -91,15 +104,18 @@ final class KernelTest extends TestCase
         return new FormFieldConf('_', null, null, null, true, null, $type, null);
     }
 
-    private function initKernel(KernelConf $kernelConf, ?FileConf $fileConf): ContainerInterface
-    {
+    private function initKernel(
+        KernelConf $kernelConf,
+        ?FileConf $fileConf,
+        SessionManager $session = new SessionManager([]),
+    ): ContainerInterface {
         return Kernel::init(
             $kernelConf,
             AppConf::http(),
             $fileConf,
             [
                 LocalConf::class => AppConf::local(),
-                SessionManager::class => new SessionManager([]),
+                SessionManager::class => $session,
             ],
             setCustomErrorHandler: false,
         );
