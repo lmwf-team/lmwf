@@ -6,7 +6,7 @@ namespace LMWF\Form;
 
 use DomainException;
 use InvalidArgumentException;
-use LMWF\Conf\AppConf;
+use LMWF\ErrorHandling\ExceptionCode;
 use LMWF\Form\Conf\FormConfFactory;
 use LMWF\Form\Conf\FormFieldConf;
 use LMWF\Form\Conf\FormFieldType;
@@ -29,6 +29,7 @@ use LMWF\Constraint\Type\ListModel;
 use LMWF\Constraint\Type\StringModel;
 use LMWF\File\FileService;
 use LMWF\Form\Transformer\StringEnumTransformer;
+use LogicException;
 use StringBackedEnum;
 use UnexpectedValueException;
 
@@ -46,11 +47,13 @@ final class FormFactory
 {
     public const CSRF_FORM_ELEMENT_NAME = '_csrf';
 
+    /**
+     * @param ?FileService $fileService Only needed for forms with images.
+     */
     public function __construct(
-        private AppConf $conf,
         private CsrfTransformer $csrfTransformer,
-        private FileService $fileService,
         private FormConfFactory $formConfFactory,
+        private ?FileService $fileService = null,
     ) {
     }
 
@@ -79,7 +82,13 @@ final class FormFactory
         }
 
         return match ($fieldConf->type) {
-            FormFieldType::Img => new ImgFileTransformer($this->conf, $this->fileService, $name),
+            FormFieldType::Img => new ImgFileTransformer(
+                $this->fileService ?? throw new LogicException(
+                    "The form field '$name' is an image, but the app is not configured to handle uploaded files. Provide a FileConf to Kernel::init().",
+                    ExceptionCode::FORM_FORMFACTORY_FILE_SERVICE_MISSING->value,
+                ),
+                $name,
+            ),
             FormFieldType::Checkbox => new CheckboxTransformer($name),
             FormFieldType::Date => new DateTimeTransformer($name),
             FormFieldType::Int => new IntTransformer($name),

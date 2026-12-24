@@ -1,9 +1,0 @@
-{
-    "fqcn": "LMWF.Tests.Mocks.MockController",
-    "page": {
-        "title": "_"
-    },
-    "minArgs": 0,
-    "maxArgs": 0,
-    "roles": []
-}

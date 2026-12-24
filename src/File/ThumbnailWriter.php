@@ -4,26 +4,20 @@ declare(strict_types=1);
 
 namespace LMWF\File;
 
-use LMWF\Conf\AppConf;
 use LMWF\DataStructures\Filename;
 use LMWF\DataStructures\Slug;
 use UnexpectedValueException;
-use LMWF\DataStructures\ImgFormat;
 
 final readonly class ThumbnailWriter
 {
-    /**
-     * @param array<string, ImgFormat> $formats Formats sorted by size.
-     */
     public function __construct(
-        private string $uploadDirAbsDiskPath,
-        private array $formats,
+        private FileConf $conf,
     ) {
     }
 
     public function createThumbnails(Filename $filename): void
     {
-        $fileContent = file_get_contents("{$this->uploadDirAbsDiskPath}/$filename");
+        $fileContent = file_get_contents("{$this->conf->uploadDirPath}/$filename");
         if (false === $fileContent) {
             throw new UnexpectedValueException("Failed to read the destination image '$filename' to create thumbnail.");
         }
@@ -35,7 +29,7 @@ final readonly class ThumbnailWriter
 
         list($sizeX, $sizeY) = [imagesx($originalImg), imagesy($originalImg)];
 
-        foreach ($this->formats as $formatId => $format) {
+        foreach ($this->conf->thumbnailFormats as $formatId => $format) {
             if ($sizeX <= $format->minSizeX || $sizeY <= $format->minSizeY) {
                 return;
             }
@@ -52,7 +46,7 @@ final readonly class ThumbnailWriter
 
             imagewebp(
                 $thumbnailImg,
-                "{$this->uploadDirAbsDiskPath}/{$folderName}/{$filename}",
+                "{$this->conf->uploadDirPath}/{$folderName}/{$filename}",
                 $format->webpQuality,
             );
         }

@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace LMWF\Form\Transformer;
 
-use LMWF\Conf\AppConf;
 use LMWF\DataStructures\Filename;
 use LMWF\DataStructures\Slug;
 use LMWF\ErrorHandling\Log;
 use LMWF\Constraint\Value\IUploadedImageConstraint;
 use LMWF\DataStructures\ImgFormat;
 use LMWF\File\FileService;
-use LMWF\File\ThumbnailWriter;
 use PHP_CodeSniffer\Files\File;
 use Psr\Http\Message\UploadedFileInterface;
 use UnexpectedValueException;
@@ -20,15 +18,11 @@ final readonly class ImgFileTransformer implements IFormTransformer
 {
     public const PREVIOUS_SUFFIX = '_previous';
 
-    private ThumbnailWriter $thumbnailWriter;
-
     public function __construct(
-        private AppConf $conf,
         private FileService $fileService,
         private string $name,
         private bool $createThumbnails = true,
     ) {
-        $this->thumbnailWriter = new ThumbnailWriter($conf->getPathOfUploadedFiles(), $conf->thumbnailFormats);
     }
 
     /**
@@ -96,7 +90,7 @@ final readonly class ImgFileTransformer implements IFormTransformer
                     |> $this->fileService->getAvailableImgFilename(...)
                 ;
 
-                $destDiskPath = $this->conf->getPathOfUploadedFiles() . "/$destFilename";
+                $destDiskPath = $this->fileService->getUploadPath($destFilename);
 
                 $streamGdImg = imagecreatefromstring($uploadedFile->getStream()->getContents());
                 if (false === $streamGdImg) {
@@ -111,7 +105,7 @@ final readonly class ImgFileTransformer implements IFormTransformer
 
 
                 if ($this->createThumbnails) {
-                    $this->thumbnailWriter->createThumbnails($destFilename);
+                    $this->fileService->createThumbnails($destFilename);
                 }
 
                 return $destFilename->getFilename();

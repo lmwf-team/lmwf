@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LMWF\Tests\Example;
+
+use LMWF\DataStructures\ImgFormat;
+use LMWF\File\FileConf;
+use LMWF\Http\DataStructures\Access;
+use LMWF\Http\DataStructures\EntTitle;
+use LMWF\Http\DataStructures\ErrorControllerConf;
+use LMWF\Http\DataStructures\HttpConf;
+use LMWF\Http\DataStructures\PageConf;
+use LMWF\Http\DataStructures\RootRouteDef;
+use LMWF\Http\DataStructures\RouteDef;
+use LMWF\KernelConf;
+use LMWF\Tests\Mocks\Controller1;
+use LMWF\Tests\Mocks\Controller2;
+use LMWF\Tests\Mocks\MethodNotSupportedController;
+use LMWF\Tests\Mocks\NotAuthenticatedController;
+use LMWF\Tests\Mocks\NotFoundController;
+use LMWF\Tests\Mocks\ServerErrorController;
+use LMWF\Tests\Mocks\UserRepo;
+use UnexpectedValueException;
+
+/**
+ * Example of an app's configuration. It belongs to the app, not to the library.
+ */
+final readonly class AppConf
+{
+    public const string BASE_URL = 'https://example.org';
+
+    public static function kernel(): KernelConf
+    {
+        return new KernelConf(
+            isDev: self::local()->isDev,
+            cacheDirPath: __DIR__ . '/var/cache',
+        );
+    }
+
+    public static function http(): HttpConf
+    {
+        return new HttpConf(
+            baseUrl: self::BASE_URL,
+            rootRoute: new RootRouteDef(
+                roles: Access::Public,
+                isIndexed: true,
+                isInHierarchy: true,
+                page: new PageConf(Controller1::class, 'Home'),
+                children: [
+                    'admin' => new RouteDef(
+                        roles: ['ADMIN'],
+                        isIndexed: false,
+                        children: [
+                            // Inherits the settings of "admin". The page is
+                            // only defined for paths with an ID: /admin/users/1.
+                            'users' => new RouteDef(params: [
+                                new PageConf(Controller2::class, new EntTitle(UserRepo::class, '{{ name }}')),
+                            ]),
+                        ],
+                    ),
+                ],
+            ),
+            csp: [
+                'default-src' => ["'self'", HttpConf::NONCE_SPECIFIER],
+            ],
+            errorControllers: new ErrorControllerConf(
+                alreadyLoggedInFqcn: ServerErrorController::class,
+                defaultErrorFqcn: ServerErrorController::class,
+                methodNotSupportedFqcn: MethodNotSupportedController::class,
+                notFoundFqcn: NotFoundController::class,
+                notLoggedInFqcn: NotAuthenticatedController::class,
+            ),
+        );
+    }
+
+    public static function file(): FileConf
+    {
+        return new FileConf(
+            uploadDirPath: __DIR__ . '/public/uploads',
+            thumbnailFormats: [
+                'small' => new ImgFormat(minSizeX: 300, minSizeY: 300, webpQuality: 80),
+            ],
+        );
+    }
+
+    /**
+     * PHPStan cannot check a file which is not committed, so its type is
+     * checked when the app starts.
+     */
+    public static function local(): LocalConf
+    {
+        $local = require __DIR__ . '/conf.local.php';
+        if (!$local instanceof LocalConf) {
+            throw new UnexpectedValueException('conf.local.php must return a LocalConf object.');
+        }
+        return $local;
+    }
+}

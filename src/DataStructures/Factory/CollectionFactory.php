@@ -8,7 +8,6 @@ use LMWF\DataStructures\AppList;
 use LMWF\DataStructures\AppPosIntArray;
 use LMWF\DataStructures\AppObject;
 use LMWF\DataStructures\ImmutableArray;
-use UnexpectedValueException;
 
 class CollectionFactory
 {
@@ -102,31 +101,5 @@ class CollectionFactory
         }
 
         return $data;
-    }
-
-    /**
-     * Parse the given JSON file as an associative array.
-     *
-     * @param string $filePath Path to the JSON file.
-     * @return array<string, mixed>
-     * @todo Return AppObject instead?
-     * @todo Wait for PHPStan to fix issue and remove ignore of return.type.
-     */
-    public static function fromJson(string $filePath): array
-    {
-        $fileContent = file_get_contents($filePath);
-        if (false === $fileContent) {
-            throw new UnexpectedValueException("Could not read content of file '$filePath'.");
-        }
-        $decoded = json_decode($fileContent, associative: true, flags: JSON_THROW_ON_ERROR);
-        if (!is_array($decoded)) {
-            throw new UnexpectedValueException("Expected the decoded JSON to be an associative array.");
-        }
-
-        if (!array_all(array_keys($decoded), fn ($value, $_) => is_string($value))) {
-            throw new UnexpectedValueException('Not all of the keys of the parsed JSON were strings.');
-        }
-        // @phpstan-ignore return.type
-        return $decoded;
     }
 }

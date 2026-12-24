@@ -49,9 +49,25 @@ Support for a custom templating engine is planned, as well as tools to facilitat
 - A way to transform user-submitted data into the correct format after validation, to extract violations from the user-submitted data if the data does not fit the model defined by the developer, and to report CSRF violations.
 - A way to transform data for use in a PDO statement, or to transform data received from the database into the format used in the web application's own code.
 - A dependency injection initializer.
-- The library is configurable with a JSON file, that can be overriden with a non-committed local file.
-- The library provides a robust routing system, making it possible to simplify the PHP code by configuring the app's routing in the configuration file, including specifiying users allowed to access certain routes, wildcard routes, and parameters.
+- The library is configured in PHP, with one class per module (`HttpConf`, `FileConf`...), so that the configuration can be checked with PHPStan. See [Configuration](#configuration).
+- The library provides a robust routing system, making it possible to simplify the PHP code by configuring the app's routing in the configuration, including specifiying users allowed to access certain routes, wildcard routes, and parameters.
 - Utility classes, including immutable arrays.
+
+### Configuration
+
+The app creates the configuration of each module, and gives it to `Kernel::init()`:
+
+```php
+$container = Kernel::init(
+    AppConf::kernel(),
+    AppConf::http(),
+    AppConf::file(), // Only if the app handles uploaded files.
+    [LocalConf::class => AppConf::local()], // The app's own settings and services.
+);
+$container->get(HttpRequestHandler::class)->respondToOngoingRequest();
+```
+
+`AppConf` and `LocalConf` belong to the app, not to the library. There is a complete example in [tests/Example](./tests/Example), including values that must not be committed (`conf.local.php`).
 
 ### Working on the library
 
@@ -94,13 +110,13 @@ docker compose up -d
 
 ### Module
 
-- The library's core code is divided into modules, one per folder in `src/` (except Kernel, which is a single class). Dependencies between these modules are defined in `dev/deptrac/deptrac.yaml` and checked with deptrac (`dev/deptrac.sh`). This provides automatically generated documentation. @todo Check module dependencies CI, make it fail in case of failure.
+- The library's core code is divided into modules, one per folder in `src/` (except Kernel, whose classes are directly in `src/`). Dependencies between these modules are defined in `dev/deptrac/deptrac.yaml` and checked with deptrac (`dev/deptrac.sh`). This provides automatically generated documentation. @todo Check module dependencies CI, make it fail in case of failure.
 - Every class must belong to a module, and modules must not depend on each other in a circular way. When adding a module, add it to both `dev/deptrac/deptrac.yaml` and the table below.
 - A module is meant to correspond to a feature or group of features available to the developer that makes sense in itself and not only in the context of another module.
+- A module defines its own settings in a class (e.g. `FileConf`), received through constructors. It must never depend on the app's global configuration.
 
 | Module | Description |
 | --- | --- |
-| Conf | Loads and validates the app's JSON configuration, including its routes. |
 | Constraint | Models describing the expected type and constraints of data. |
 | Database | Converts data between the app's format and the database's (PDO) format. |
 | DataStructures | Immutable collections and small value objects (slug, filename...). |
@@ -108,7 +124,7 @@ docker compose up -d
 | File | Uploaded files and image thumbnails. |
 | Form | Transforms submitted form data into the app's format, and checks CSRF tokens. |
 | Http | Routing, controllers, access control, and request/response handling. |
-| Kernel | Entry point: initializes the configuration, the container, logging and error handling. |
+| Kernel | Entry point: registers the configuration of each module, and initializes the container, logging and error handling. |
 | Profiling | Time measurements. |
 | Repo | Interface for retrieving persisted entities. |
 | SearchEngine | Ranks results against a search query. |

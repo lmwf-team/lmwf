@@ -6,7 +6,7 @@ namespace LMWF\Tests\Http;
 
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\ServerRequest;
-use LMWF\Conf\ErrorControllerConf;
+use LMWF\Http\DataStructures\ErrorControllerConf;
 use LMWF\Http\DataStructures\HttpConf;
 use LMWF\Http\Controller\IController;
 use LMWF\Http\Controller\IRoutedController;
@@ -110,7 +110,6 @@ final class HttpRequestHandlerTest extends TestCase
                         ),
                     ],
                 ),
-                handleExceptions: true,
                 csp: self::CSP_CONF,
                 errorControllers: new ErrorControllerConf(
                     ServerErrorController::class,

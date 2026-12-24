@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LMWF\Tests;
+
+use GuzzleHttp\Psr7\ServerRequest;
+use LMWF\ErrorHandling\ExceptionCode;
+use LMWF\File\FileConf;
+use LMWF\Form\Conf\FormFieldConf;
+use LMWF\Form\Conf\FormFieldType;
+use LMWF\Form\FormFactory;
+use LMWF\Form\Transformer\ImgFileTransformer;
+use LMWF\Form\Transformer\StringTransformer;
+use LMWF\Http\HttpRequestHandler;
+use LMWF\Kernel;
+use LMWF\KernelConf;
+use LMWF\Session\SessionManager;
+use LMWF\Tests\Example\AppConf;
+use LMWF\Tests\Example\LocalConf;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+
+/**
+ * Checks that the example configuration works with the actual container.
+ */
+final class KernelTest extends TestCase
+{
+    public function testExampleConfHandlesRequests(): void
+    {
+        $handler = $this->initKernel(AppConf::kernel(), AppConf::file())->get(HttpRequestHandler::class);
+
+        self::assertSame(200, $handler->generateResponse(new ServerRequest('GET', '/'))->getStatusCode());
+        self::assertSame(403, $handler->generateResponse(new ServerRequest('GET', '/admin/users/1'))->getStatusCode());
+        self::assertSame(404, $handler->generateResponse(new ServerRequest('GET', '/unknown'))->getStatusCode());
+    }
+
+    public function testAppSettingsAreAvailable(): void
+    {
+        $container = $this->initKernel(AppConf::kernel(), AppConf::file());
+
+        self::assertSame('mysql:host=localhost;dbname=example', $container->get(LocalConf::class)->dbDsn);
+    }
+
+    public function testFormsWithoutFileConf(): void
+    {
+        $formFactory = $this->initKernel(AppConf::kernel(), null)->get(FormFactory::class);
+
+        self::assertInstanceOf(StringTransformer::class, $formFactory->createFieldTransformer($this->createField(FormFieldType::Text), 'name'));
+
+        $this->expectExceptionCode(ExceptionCode::FORM_FORMFACTORY_FILE_SERVICE_MISSING->value);
+        $formFactory->createFieldTransformer($this->createField(FormFieldType::Img), 'photo');
+    }
+
+    public function testFormsWithFileConf(): void
+    {
+        $this->assertImgFieldIsSupported($this->initKernel(AppConf::kernel(), AppConf::file()));
+    }
+
+    /**
+     * In production, the container is compiled.
+     */
+    public function testCompiledContainer(): void
+    {
+        $cacheDirPath = sys_get_temp_dir() . '/lmwf-' . bin2hex(random_bytes(8));
+        try {
+            $container = $this->initKernel(new KernelConf(isDev: false, cacheDirPath: $cacheDirPath), AppConf::file());
+
+            self::assertFileExists("$cacheDirPath/CompiledContainer.php");
+            $this->assertImgFieldIsSupported($container);
+            $response = $container->get(HttpRequestHandler::class)->generateResponse(new ServerRequest('GET', '/'));
+            self::assertSame(200, $response->getStatusCode());
+        } finally {
+            if (file_exists("$cacheDirPath/CompiledContainer.php")) {
+                unlink("$cacheDirPath/CompiledContainer.php");
+                rmdir($cacheDirPath);
+            }
+        }
+    }
+
+    private function assertImgFieldIsSupported(ContainerInterface $container): void
+    {
+        self::assertInstanceOf(
+            ImgFileTransformer::class,
+            $container->get(FormFactory::class)->createFieldTransformer($this->createField(FormFieldType::Img), 'photo'),
+        );
+    }
+
+    private function createField(FormFieldType $type): FormFieldConf
+    {
+        return new FormFieldConf('_', null, null, null, true, null, $type, null);
+    }
+
+    private function initKernel(KernelConf $kernelConf, ?FileConf $fileConf): ContainerInterface
+    {
+        return Kernel::init(
+            $kernelConf,
+            AppConf::http(),
+            $fileConf,
+            [
+                LocalConf::class => AppConf::local(),
+                SessionManager::class => new SessionManager([]),
+            ],
+            setCustomErrorHandler: false,
+        );
+    }
+}

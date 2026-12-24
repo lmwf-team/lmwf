@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace LMWF\Http\DataStructures;
 
 use InvalidArgumentException;
-use LMWF\Conf\ErrorControllerConf;
 use LMWF\ErrorHandling\ExceptionCode;
 
 final class HttpConf
@@ -19,7 +18,6 @@ final class HttpConf
     public function __construct(
         public readonly string $baseUrl,
         public readonly RootRouteDef $rootRoute,
-        public readonly bool $handleExceptions,
         public readonly array $csp,
         public readonly ErrorControllerConf $errorControllers,
     ) {
