@@ -34,7 +34,12 @@ final class KernelTest extends TestCase
 
         self::assertSame(200, $handler->generateResponse(new ServerRequest('GET', '/'))->getStatusCode());
         self::assertSame(403, $handler->generateResponse(new ServerRequest('GET', '/admin/users/1'))->getStatusCode());
-        self::assertSame(404, $handler->generateResponse(new ServerRequest('GET', '/unknown'))->getStatusCode());
+        self::assertSame('Item 5', $handler->generateResponse(new ServerRequest('GET', '/items/5'))->getBody()->getContents());
+        self::assertSame('pong', $handler->generateResponse(new ServerRequest('GET', '/ping'))->getBody()->getContents());
+
+        $notFoundResponse = $handler->generateResponse(new ServerRequest('GET', '/unknown'));
+        self::assertSame(404, $notFoundResponse->getStatusCode());
+        self::assertSame('This page does not exist.', $notFoundResponse->getBody()->getContents());
     }
 
     public function testAccessDependsOnRoles(): void

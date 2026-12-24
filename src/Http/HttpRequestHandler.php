@@ -4,20 +4,28 @@ declare(strict_types=1);
 
 namespace LMWF\Http;
 
+use Closure;
 use GuzzleHttp\Psr7\ServerRequest;
 use LMWF\ErrorHandling\Log;
 use LMWF\Http\Controller\Issue\ControllerIssue;
 use LMWF\Http\Controller\Issue\ControllerIssueCode;
 use LMWF\Http\Controller\Issue\RouteNotFoundIssue;
 use LMWF\Http\Controller\Issue\RoutingParamIssue;
+use LMWF\Http\DataStructures\ErrorControllerConf;
 use LMWF\Http\DataStructures\HttpConf;
+use LMWF\Http\DataStructures\PageConf;
 use LMWF\Http\Routing\Router;
 use LMWF\Http\Security\CspNonce;
 use LMWF\Http\Security\IRole;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use ReflectionFunction;
 
+/**
+ * @phpstan-import-type controllerfunction from PageConf
+ * @phpstan-import-type errorcontroller from ErrorControllerConf
+ */
 final class HttpRequestHandler
 {
     public const SUPPORTED_METHODS = [
@@ -82,44 +90,50 @@ final class HttpRequestHandler
             Log::info("Request matches route with no page configuration for this number of parameters.");
             return new ControllerIssue(ControllerIssueCode::ResourceNotFound);
         }
-        $controllerFqcn = $pageConf->controllerFqcn;
-        Log::info("Request matches route with controller \"{$controllerFqcn}\".");
-        $controller = $this->container->get($controllerFqcn);
+        $controller = $pageConf->controller;
+        Log::info('Request matches route with controller "' . $this->getControllerName($controller) . '".');
 
         if (is_array($route->roles) && !$this->hasCurrentUserAnyRole($route->roles)) {
             return new ControllerIssue(ControllerIssueCode::AccessDenied);
         }
 
-        $response = $controller->generateResponse(
-            $route,
-            $request,
-        );
-
-        return $response;
+        return is_string($controller) ?
+            $this->container->get($controller)->generateResponse($route, $request) :
+            $controller($this->container, $route, $request)
+        ;
     }
 
     public function generateResponseFromRoutingIssue(
         ServerRequestInterface $request,
         ControllerIssue $issue,
     ): ResponseInterface {
-        $fqcn = match ($issue->code) {
-            ControllerIssueCode::AccessDenied => $this->httpConf->errorControllers->notLoggedInFqcn,
-            ControllerIssueCode::AlreadyAuthenticated => $this->httpConf->errorControllers->alreadyLoggedInFqcn,
-            ControllerIssueCode::ResourceNotFound => $this->httpConf->errorControllers->notFoundFqcn,
-            ControllerIssueCode::UnsupportedMethod => $this->httpConf->errorControllers->methodNotSupportedFqcn,
-            ControllerIssueCode::Unspecified => $this->httpConf->errorControllers->defaultErrorFqcn,
+        $controller = match ($issue->code) {
+            ControllerIssueCode::AccessDenied => $this->httpConf->errorControllers->notLoggedIn,
+            ControllerIssueCode::AlreadyAuthenticated => $this->httpConf->errorControllers->alreadyLoggedIn,
+            ControllerIssueCode::ResourceNotFound => $this->httpConf->errorControllers->notFound,
+            ControllerIssueCode::UnsupportedMethod => $this->httpConf->errorControllers->methodNotSupported,
+            ControllerIssueCode::Unspecified => $this->httpConf->errorControllers->defaultError,
         };
 
-        $hash = hash('sha256', $fqcn);
+        Log::info("Controller issue code is '{$issue->code->name}', handled by '{$this->getControllerName($controller)}'.");
 
-        Log::info("Controller issue code is '$fqcn' (hash: $hash).");
-
-        $controller = $this->container->get($fqcn);
+        if (!is_string($controller)) {
+            return $controller($this->container, $request);
+        }
 
         // @todo refactoring Magic string.
-        return $controller->generateResponse($request, [
-            'throwable_hash' => $hash,
+        return $this->container->get($controller)->generateResponse($request, [
+            'throwable_hash' => hash('sha256', $controller),
         ]);
+    }
+
+    /**
+     * @param class-string|controllerfunction|errorcontroller $controller
+     * @return string A name to identify the controller in the logs.
+     */
+    private function getControllerName(string|Closure $controller): string
+    {
+        return is_string($controller) ? $controller : new ReflectionFunction($controller)->getName();
     }
 
     /**

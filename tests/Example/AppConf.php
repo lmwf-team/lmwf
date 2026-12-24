@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\Example;
 
+use GuzzleHttp\Psr7\Response;
 use LMWF\DataStructures\ImgFormat;
 use LMWF\File\FileConf;
 use LMWF\Http\DataStructures\Access;
@@ -18,7 +19,6 @@ use LMWF\Tests\Mocks\Controller1;
 use LMWF\Tests\Mocks\Controller2;
 use LMWF\Tests\Mocks\MethodNotSupportedController;
 use LMWF\Tests\Mocks\NotAuthenticatedController;
-use LMWF\Tests\Mocks\NotFoundController;
 use LMWF\Tests\Mocks\ServerErrorController;
 use LMWF\Tests\Mocks\UserRepo;
 use UnexpectedValueException;
@@ -48,6 +48,15 @@ final readonly class AppConf
                 isInHierarchy: true,
                 page: new PageConf(Controller1::class, 'Home'),
                 children: [
+                    // A controller can be a class (see above), a function
+                    // defined elsewhere, or a function defined here.
+                    'items' => new RouteDef(params: [
+                        new PageConf(ItemPages::show(...), 'Item'),
+                    ]),
+                    'ping' => new RouteDef(
+                        new PageConf(fn () => new Response(200, body: 'pong'), 'Ping'),
+                        isIndexed: false,
+                    ),
                     'admin' => new RouteDef(
                         roles: [Role::Admin],
                         isIndexed: false,
@@ -65,11 +74,11 @@ final readonly class AppConf
                 'default-src' => ["'self'", HttpConf::NONCE_SPECIFIER],
             ],
             errorControllers: new ErrorControllerConf(
-                alreadyLoggedInFqcn: ServerErrorController::class,
-                defaultErrorFqcn: ServerErrorController::class,
-                methodNotSupportedFqcn: MethodNotSupportedController::class,
-                notFoundFqcn: NotFoundController::class,
-                notLoggedInFqcn: NotAuthenticatedController::class,
+                alreadyLoggedIn: ServerErrorController::class,
+                defaultError: ServerErrorController::class,
+                methodNotSupported: MethodNotSupportedController::class,
+                notFound: fn () => new Response(404, body: 'This page does not exist.'),
+                notLoggedIn: NotAuthenticatedController::class,
             ),
             roleProviderFqcn: RoleProvider::class,
         );

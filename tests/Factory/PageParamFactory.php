@@ -14,12 +14,12 @@ use LMWF\Tests\Mocks\UnderscoreController;
 final readonly class PageParamFactory
 {
     /**
-     * @param class-string<IRoutedController> $controllerFqcn
+     * @param class-string<IRoutedController> $controller
      */
     public static function createStaticConf(
-        string $controllerFqcn = UnderscoreController::class,
+        string $controller = UnderscoreController::class,
         string $title = '_',
     ): PageConf {
-        return new PageConf($controllerFqcn, $title);
+        return new PageConf($controller, $title);
     }
 }

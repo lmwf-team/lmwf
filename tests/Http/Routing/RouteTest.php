@@ -248,7 +248,7 @@ final class RouteTest extends TestCase
             '_' => $parentDef = new RouteDef(null, children: [
                 '' => $def = new RouteDef(
                     PageParamFactory::createStaticConf(
-                        controllerFqcn: Controller1::class,
+                        controller: Controller1::class,
                     ),
                     params: [
                         0 => null,

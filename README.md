@@ -71,6 +71,16 @@ $container->get(HttpRequestHandler::class)->respondToOngoingRequest();
 
 Sessions are secure by default. In particular, the session cookie is only sent through HTTPS: pass a `SessionConf` to `Kernel::init()` to change it. Use `SessionManager::setCurrentUsername()` to log a user in and `SessionManager::logOut()` to log them out, as they also renew the session ID.
 
+The controller of a page can be:
+
+```php
+new PageConf(UserController::class, 'Users') // A class implementing IRoutedController.
+new PageConf(ItemPages::show(...), 'Item') // A static method defined elsewhere.
+new PageConf(fn () => new Response(200, body: 'pong'), 'Ping') // A function defined in place.
+```
+
+Functions receive the container, the route and the request, and only have to declare the parameters they need, in this order. Prefer static methods to plain functions, as they can be autoloaded. Prefer classes for controllers that need services, as they receive them in their constructor. Error pages work the same way, but their functions only receive the container and the request.
+
 The app also defines the roles of its users, with an enum implementing `IRole`, and tells which ones the current user has, with a class implementing `IRoleProvider`.
 
 PHPStan checks most of the configuration, but not everything: for instance, that a route is not accessible to more roles than its parent. This is checked when the configuration is created, so add a test to your app that calls each method of `AppConf`.
@@ -92,7 +102,7 @@ docker compose up -d
 2. The project also aims for simplicity, so that it is easier to be used and mastered (and potentially, contributed by) by developers. This means the code's quantity needs to remain minimal, so that a developer can follow a request from entry point to repsonse by reading ordinary PHP.
 3. In line with value #2, project must not modify Composer's behavior or provide complicated CLI tools particularly for code generation, unlike Symfony and Laravel. The code should be written by the developer directly (or by an AI), if it needs to be automated this could be a bad sign. 
 4. In line with value #2, the project must not abstract SQL.
-5. Errors are caught are early as possible (static first, then boot, then as early as possible at runtime), with a particular emphasis on static checking.
+5. Errors are caught are early as possible (static first, then boot, then as early as possible at runtime), with a particular emphasis on static checking. This applies above all to the website's own code: prefer APIs that let PHPStan report the developer's mistakes, i.e. typed objects, enums and functions rather than strings, arrays, and files returning values.
 6. Security-by-default: the library should only offer the most secure variants it has, and let the developer opt-out explicitely on a case-by-case basis.
 7. Guidelines should be statically enforceable, to the extent it is possible.
 
