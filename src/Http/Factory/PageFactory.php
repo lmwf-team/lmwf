@@ -6,9 +6,8 @@ namespace LMWF\Http\Factory;
 
 use LMWF\DataStructures\Page;
 use LMWF\ErrorHandling\ExceptionCode;
-use LMWF\Http\DataStructures\EntPageConf;
-use LMWF\Http\DataStructures\IPageConf;
-use LMWF\Http\DataStructures\StaticPageConf;
+use LMWF\Http\DataStructures\EntTitle;
+use LMWF\Http\DataStructures\HttpConf;
 use LMWF\Http\Routing\{EntPageTitleFormatter, FormatErr};
 use LMWF\Http\Routing\Route;
 use UnexpectedValueException;
@@ -17,6 +16,7 @@ final readonly class PageFactory
 {
     public function __construct(
         private EntPageTitleFormatter $formatter,
+        private HttpConf $conf,
     ) {
     }
 
@@ -49,16 +49,17 @@ final readonly class PageFactory
             return $nearestPageAncestor;
         }
 
-        $mutUrl = $route->pageConf->getBaseUrl() . $route->path;
+        $mutUrl = $this->conf->baseUrl . $route->path;
 
-        if ($route->pageConf instanceof EntPageConf) {
+        $title = $route->pageConf->title;
+        if ($title instanceof EntTitle) {
             $entId = 0 === $nParams ? $route->seg : $route->params[$nParams - 1];
-            $titleResult = $this->formatter->format($route->pageConf->getTitle(), $entId, $route->pageConf->repoFqcn);
+            $titleResult = $this->formatter->format($title->format, $entId, $title->repoFqcn);
             if ($titleResult instanceof FormatErr) {
                 return new PageEntTitleErr($titleResult);
             }
         } else {
-            $titleResult = $route->pageConf->getTitle();
+            $titleResult = $title;
         }
 
 
@@ -66,8 +67,8 @@ final readonly class PageFactory
             $nearestPageAncestor,
             $titleResult,
             $mutUrl,
-            $route->pageConf->isIndexed(),
-            $route->pageConf->isInHierarchy(),
+            $route->isIndexed,
+            $route->isInHierarchy,
         );
     }
 }

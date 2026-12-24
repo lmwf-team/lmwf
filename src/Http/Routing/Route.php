@@ -8,7 +8,9 @@ use DomainException;
 use InvalidArgumentException;
 use LMWF\ErrorHandling\ExceptionCode;
 use LMWF\ErrorHandling\UnexpectedValueTypeException;
-use LMWF\Http\DataStructures\IPageConf;
+use LMWF\Http\DataStructures\Access;
+use LMWF\Http\DataStructures\Inherit;
+use LMWF\Http\DataStructures\PageConf;
 use LMWF\Http\DataStructures\RouteDef;
 use OutOfBoundsException;
 
@@ -52,11 +54,16 @@ final readonly class Route
     public string $path;
 
     /**
-     * @var list<string> $roles
+     * @var non-empty-list<string>|Access $roles Roles allowed to access the
+     * route, inheritance being resolved.
      */
-    public array $roles;
+    public array|Access $roles;
 
-    public ?IPageConf $pageConf;
+    public bool $isIndexed;
+
+    public bool $isInHierarchy;
+
+    public ?PageConf $pageConf;
 
     /**
      * @param RouteDef $def The associated route definition.
@@ -134,7 +141,10 @@ final readonly class Route
         $this->nParamsMax = count($def->params);
         $this->pageConf = [] === $params ? $def->noParamConf : $def->params[$this->nParams - 1];
         $this->path = null === $this->parent ? '' : $this->parent->path . '/' . $this->seg . ([] === $params ? '' : '/' . implode('/', $this->params));
-        $this->roles = $def->roles;
+
+        $this->roles = $def->roles instanceof Inherit ? $this->getParentOrThrow()->roles : $def->roles;
+        $this->isIndexed = $def->isIndexed instanceof Inherit ? $this->getParentOrThrow()->isIndexed : $def->isIndexed;
+        $this->isInHierarchy = $def->isInHierarchy instanceof Inherit ? $this->getParentOrThrow()->isInHierarchy : $def->isInHierarchy;
     }
 
     /**
@@ -184,5 +194,13 @@ final readonly class Route
         }
 
         return true;
+    }
+
+    private function getParentOrThrow(): self
+    {
+        return $this->parent ?? throw new InvalidArgumentException(
+            'The root route cannot inherit settings as it has no parent.',
+            ExceptionCode::HTTP_ROUTING_ROUTE_ROOT_ROUTE_CANNOT_INHERIT->value,
+        );
     }
 }

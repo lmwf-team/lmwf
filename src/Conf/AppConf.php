@@ -121,7 +121,8 @@ final readonly class AppConf
         $csps = $this->readCsps($this->data);
 
         $this->httpConf = new HttpConf(
-            (new RouteDefParser($this->baseUrl))->parse($this->data->getAppObject('rootRoute')),
+            $this->baseUrl,
+            new RouteDefParser()->parse($this->data->getAppObject('rootRoute')),
             $this->handleExceptions,
             $csps,
             new ErrorControllerConf(

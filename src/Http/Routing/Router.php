@@ -7,6 +7,7 @@ namespace LMWF\Http\Routing;
 use DomainException;
 use InvalidArgumentException;
 use LMWF\ErrorHandling\ExceptionCode;
+use LMWF\Http\DataStructures\RootRouteDef;
 use LMWF\Http\DataStructures\RouteDef;
 use LMWF\ErrorHandling\Log;
 use LMWF\Http\Controller\Issue\RouteNotFoundIssue;
@@ -19,13 +20,13 @@ final readonly class Router
      * @param string $absPath An absolute, URL-decoded HTTP path. Must begin
      * with a forward slash, unless it is empty.
      */
-    public function getRouteFromPath(RouteDef $rootRouteDef, string $absPath): Route|RoutingParamIssue|RouteNotFoundIssue
+    public function getRouteFromPath(RootRouteDef $rootRouteDef, string $absPath): Route|RoutingParamIssue|RouteNotFoundIssue
     {
         $segs = $this->splitPathInSegs($absPath);
         Log::debug('Segments are: [' . implode(',', $segs) . ']');
 
         return $this->getRouteFromSegs(
-            $rootRouteDef,
+            $rootRouteDef->def,
             parentRoute: null,
             currentSeg: $segs[0],
             nextSegs: array_slice($segs, 1),

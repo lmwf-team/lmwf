@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace LMWF\Conf;
 
 use InvalidArgumentException;
+use LMWF\Http\DataStructures\Access;
+use LMWF\Http\DataStructures\EntTitle;
+use LMWF\Http\DataStructures\Inherit;
+use LMWF\Http\DataStructures\PageConf;
+use LMWF\Http\DataStructures\RootRouteDef;
 use LMWF\Http\DataStructures\RouteDef;
-use LMWF\Conf\Http\SubRouteCannotAddRoleConfException;
 use LMWF\Conf\Http\UnauthorizedAttributeConfException;
 use LMWF\DataStructures\AppObject;
 use LMWF\DataStructures\ImmutableArray;
 use LMWF\ErrorHandling\ExceptionCode;
 use LMWF\Http\Controller\IRoutedController;
-use LMWF\Http\DataStructures\EntPageConf;
-use LMWF\Http\DataStructures\StaticPageConf;
 use LMWF\Repo\IRepo;
-use LMWF\Http\DataStructures\IPageConf;
 use UnexpectedValueException;
 
 final readonly class RouteDefParser
@@ -50,65 +51,86 @@ final readonly class RouteDefParser
     ];
 
     /**
-     * @param string $baseUrl The URL to the app's home, without trailing slash.
+     * @param AppObject<mixed> $route The JSON-decoded root route as an associative array.
      */
-    public function __construct(
-        private string $baseUrl,
-    ) {
-        if (str_ends_with($baseUrl, '/')) {
+    public function parse(AppObject $route): RootRouteDef
+    {
+        $this->checkKeys($route);
+
+        $pageConfs = $this->parsePageConf($route);
+        if (count($pageConfs) > 1) {
             throw new InvalidArgumentException(
-                "Cannot create RouteDefParser with a leading slash, \$baseUrl '$baseUrl': given string has trailing slash.",
-                ExceptionCode::CONF_ROUTEDEFPARSER_BASE_URL_MUST_NOT_HAVE_TRAILING_SLASH->value,
+                'The root route cannot accept parameters.',
+                ExceptionCode::HTTP_ROUTING_ROUTE_ROOT_ROUTE_ACCEPTS_PARAMS->value,
             );
         }
+
+        return new RootRouteDef(
+            $this->parseRoles($route),
+            $route->getBoolOrNull(self::IS_INDEXED_KN) ?? self::DFT_IS_INDEXED,
+            $route->getBoolOrNull(self::IS_IN_HIERARCHY_KN) ?? self::DFT_IS_IN_HIERARCHY,
+            $pageConfs[0] ?? null,
+            $this->parseChildren($route),
+        );
     }
 
     /**
-     * @param AppObject<mixed> $route The JSON-decoded route as an associative array.
-     * @param null|list<string> $parentRoles The parent roles if defined, null if the current route is the root route.
-     * @param bool $allowOverridingParentRoles If true, a sub-route can add role its parent does not have.
+     * @param AppObject<mixed> $route
      */
-    public function parse(
-        AppObject $route,
-        ?array $parentRoles = null,
-        bool $allowOverridingParentRoles = false,
-        bool $isIndexed = self::DFT_IS_INDEXED,
-        bool $isInHierarchy = self::DFT_IS_IN_HIERARCHY,
-    ): RouteDef {
-        // Check there are no unknown keys.
+    private function parseSubRoute(AppObject $route): RouteDef
+    {
+        $this->checkKeys($route);
+
+        $pageConfs = $this->parsePageConf($route);
+
+        return new RouteDef(
+            $pageConfs[0] ?? null,
+            array_slice($pageConfs, 1),
+            $this->parseChildren($route),
+            $route->hasKey(self::ROLES_KN) ? $this->parseRoles($route) : Inherit::FromParent,
+            $route->getBoolOrNull(self::IS_INDEXED_KN) ?? Inherit::FromParent,
+            $route->getBoolOrNull(self::IS_IN_HIERARCHY_KN) ?? Inherit::FromParent,
+        );
+    }
+
+    /**
+     * Checks there are no unknown keys.
+     *
+     * @param AppObject<mixed> $route
+     */
+    private function checkKeys(AppObject $route): void
+    {
         foreach ($route as $key => $_) {
             if (!in_array($key, self::ALL_KNS, strict: true)) {
                 throw new UnauthorizedAttributeConfException($key);
             }
         }
+    }
 
-        $isIndexed = $route->getBoolOrNull(self::IS_INDEXED_KN) ?? $isIndexed;
-        $isInHierarchy = $route->getBoolOrNull(self::IS_IN_HIERARCHY_KN) ?? $isInHierarchy;
-        $pageConfs = $this->parsePageConf($route, $isIndexed, $isInHierarchy);
-
-        $roles = null;
-        if ($route->hasKey(self::ROLES_KN) || null === $parentRoles) {
-            $roles = $route->getAppList(self::ROLES_KN)->toArray();
-            if (!array_is_list($roles)) {
+    /**
+     * @param AppObject<mixed> $route
+     * @return non-empty-list<string>|Access An empty list of roles means the
+     * route is public.
+     */
+    private function parseRoles(AppObject $route): array|Access
+    {
+        $roles = [];
+        foreach ($route->getAppList(self::ROLES_KN) as $role) {
+            if (!is_string($role)) {
                 // @todo Test, add code
-                throw new UnexpectedValueException();
+                throw new UnexpectedValueException("Route definition adds a role which is not a valid string.");
             }
-            foreach ($roles as $role) {
-                if (!is_string($role)) {
-                    // @todo Test, add code
-                    throw new UnexpectedValueException("Route definition adds a role which is not a valid string.");
-                }
-            }
-            if (!$allowOverridingParentRoles && null !== $parentRoles) {
-                foreach ($roles as $role) {
-                    if (!in_array($role, $parentRoles, strict: true)) {
-                        throw new SubRouteCannotAddRoleConfException($role);
-                    }
-                }
-            }
+            $roles[] = $role;
         }
+        return [] === $roles ? Access::Public : $roles;
+    }
 
-        // Set sub-route definitions.
+    /**
+     * @param AppObject<mixed> $route
+     * @return array<string, RouteDef>
+     */
+    private function parseChildren(AppObject $route): array
+    {
         $children = [];
         if ($route->hasKey(self::ROUTES_KN)) {
             foreach ($route->getAppObject(self::ROUTES_KN) as $seg => $subRoute) {
@@ -122,23 +144,11 @@ final readonly class RouteDefParser
                     }
                     $children[$seg] = new RouteDef();
                 } else {
-                    $children[$seg] = $this->parse(
-                        $subRoute,
-                        $roles ?? $parentRoles,
-                        $allowOverridingParentRoles,
-                        $isIndexed,
-                        $isInHierarchy,
-                    );
+                    $children[$seg] = $this->parseSubRoute($subRoute);
                 }
             }
         }
-
-        return new RouteDef(
-            $pageConfs[0],
-            array_slice($pageConfs, 1),
-            $children,
-            $roles ?? $parentRoles,
-        );
+        return $children;
     }
 
     /**
@@ -159,33 +169,32 @@ final readonly class RouteDefParser
 
     /**
      * @param AppObject<mixed> $routeDefData
-     * @return list<null|IPageConf>
+     * @return list<null|PageConf>
      */
-    private function parsePageConf(AppObject $routeDefData, bool $isIndexed, bool $isInHierarchy): array
+    private function parsePageConf(AppObject $routeDefData): array
     {
         if (!$routeDefData->hasKey(self::PAGE_KN)) {
-            return [null];
+            return [];
         }
-        $pageDefConfs = $routeDefData->getAppList(self::PAGE_KN);
 
-        // @todo Test, refactor, add code
-        $pageDefs = $pageDefConfs->map(fn (mixed $conf) => null === $conf ? null : (!$conf instanceof AppObject ? throw new InvalidArgumentException() : ($conf->hasKey(self::PAGE_ENT_REPO_FQCN_KN) ?
-            new EntPageConf(
-                $conf->getFqcn(self::PAGE_ENT_REPO_FQCN_KN, IRepo::class, convertDotsToBackslashes: true),
-                $conf->getString(self::PAGE_TITLE_KN),
-                $this->parseFqcn($conf->getString(self::PAGE_CONTROLLER_FQCN_KN), IRoutedController::class),
-                $this->baseUrl,
-                $isIndexed,
-                $isInHierarchy,
-            ) :
-            new StaticPageConf(
-                $conf->getString(self::PAGE_TITLE_KN),
-                $this->parseFqcn($conf->getString(self::PAGE_CONTROLLER_FQCN_KN), IRoutedController::class),
-                $this->baseUrl,
-                $isIndexed,
-                $isInHierarchy,
-            ))))->toArray();
+        $pageConfs = [];
+        foreach ($routeDefData->getAppList(self::PAGE_KN) as $conf) {
+            if (null === $conf) {
+                $pageConfs[] = null;
+                continue;
+            } elseif (!$conf instanceof AppObject) {
+                // @todo Test, add code
+                throw new InvalidArgumentException('A page configuration must be null or an object.');
+            }
 
-        return $pageDefs;
+            $title = $conf->getString(self::PAGE_TITLE_KN);
+            $pageConfs[] = new PageConf(
+                $this->parseFqcn($conf->getString(self::PAGE_CONTROLLER_FQCN_KN), IRoutedController::class),
+                $conf->hasKey(self::PAGE_ENT_REPO_FQCN_KN) ?
+                    new EntTitle($conf->getFqcn(self::PAGE_ENT_REPO_FQCN_KN, IRepo::class, convertDotsToBackslashes: true), $title) :
+                    $title,
+            );
+        }
+        return $pageConfs;
     }
 }

@@ -10,10 +10,12 @@ use PHPUnit\Framework\TestCase;
 use InvalidArgumentException;
 use LMWF\DataStructures\Page;
 use LMWF\ErrorHandling\ExceptionCode;
-use LMWF\Http\DataStructures\EntPageConf;
-use LMWF\Http\DataStructures\StaticPageConf;
+use LMWF\Http\DataStructures\Access;
+use LMWF\Http\DataStructures\EntTitle;
+use LMWF\Http\DataStructures\PageConf;
 use LMWF\Http\Factory\PageFactory;
 use LMWF\Http\Routing\EntPageTitleFormatter;
+use LMWF\Tests\Factory\HttpConfFactory;
 use LMWF\Tests\Factory\PageParamFactory;
 use LMWF\Tests\Factory\RouteFactory;
 use LMWF\Tests\Mocks\ContainerMock;
@@ -36,6 +38,7 @@ final class RouteTest extends TestCase
                     UserRepo::class => new UserRepo(),
                 ]),
             ),
+            HttpConfFactory::create(self::BASE_URL),
         );
     }
 
@@ -59,15 +62,23 @@ final class RouteTest extends TestCase
 
     public function testConstructorWithParentWithSameRouteDef(): void
     {
-        $def = new RouteDef(children: [
-            '_' => $subDef = new RouteDef(children: [
-                '_' => $subSubDef = new RouteDef(),
-            ]),
-        ]);
+        // Defines all the settings, so that it can be used as the root route.
+        $subDef = new RouteDef(
+            children: ['_' => new RouteDef()],
+            roles: Access::Public,
+            isIndexed: true,
+            isInHierarchy: true,
+        );
 
         // @todo Code
         $this->expectException(InvalidArgumentException::class);
         new Route($subDef, new Route($subDef, parent: null, seg: ''), seg: '_');
+    }
+
+    public function testConstructorWhenRootInherits(): void
+    {
+        $this->expectExceptionCode(ExceptionCode::HTTP_ROUTING_ROUTE_ROOT_ROUTE_CANNOT_INHERIT->value);
+        new Route(new RouteDef(), parent: null, seg: '');
     }
 
     // @todo Test that a route cannot be instantiated with a seg that is not
@@ -135,13 +146,13 @@ final class RouteTest extends TestCase
 
     public function testEqualityWithTheSameRoute(): void
     {
-        $route = new Route(RouteFactory::createDef(), null, '');
+        $route = RouteFactory::createRootRoute();
         self::assertTrue($route->isEqual($route));
     }
 
     public function testEqualityWithIdenticalRoute(): void
     {
-        $def = RouteFactory::createDef();
+        $def = RouteFactory::createRootDef()->def;
         $route1 = new Route($def, null, '');
         $route2 = new Route($def, null, '');
         self::assertTrue($route1->isEqual($route2));
@@ -150,13 +161,13 @@ final class RouteTest extends TestCase
 
     public function testEqualityWithIdenticalRouteWithParents(): void
     {
-        $def = RouteFactory::createDef();
+        $def = RouteFactory::createRootDef()->def;
         $route1 = new Route($def, parent: null, seg: '');
         $route2 = new Route($def, parent: null, seg: '');
         self::assertTrue($route1->isEqual($route2));
         self::assertTrue($route2->isEqual($route1));
 
-        $rootDef = new RouteDef(null, children: ['_' => $def]);
+        $rootDef = RouteFactory::createRootDef(['_' => $def])->def;
         $route3 = new Route($def, parent: new Route($rootDef, parent: null, seg: ''), seg: '_');
         self::assertFalse($route1->isEqual($route3));
         self::assertFalse($route3->isEqual($route1));
@@ -164,11 +175,11 @@ final class RouteTest extends TestCase
 
     public function testEqualityWithOneNullParent(): void
     {
-        $rootDef = RouteFactory::createDef(children: [
+        $rootDef = RouteFactory::createRootDef([
             '_' => $def = new RouteDef(children: [
-                '' => $subDef = new RouteDef(noParamConf: null),
+                '' => $subDef = new RouteDef(roles: Access::Public, isIndexed: true, isInHierarchy: true),
             ]),
-        ]);
+        ])->def;
         $route1 = new Route($subDef, new Route($def, parent: new Route($rootDef, parent: null, seg: ''), seg: '_'), seg: '');
         $route2 = new Route($subDef, parent: null, seg: '');
         self::assertFalse($route1->isEqual($route2));
@@ -177,14 +188,14 @@ final class RouteTest extends TestCase
 
     public function testEqualityWithParams(): void
     {
-        $rootDef = RouteFactory::createDef(children: [
+        $rootDef = RouteFactory::createRootDef([
             '_' => $def = new RouteDef(
                 PageParamFactory::createStaticConf(),
                 params: [
                     0 => null,
                 ]
             )
-        ]);
+        ])->def;
         $route1 = new Route($def, new Route($rootDef, parent: null, seg: ''), '_');
         $route2 = new Route($def, new Route($rootDef, parent: null, seg: ''), '_');
         self::assertTrue($route1->isEqual($route2));
@@ -199,20 +210,20 @@ final class RouteTest extends TestCase
 
     public function testPathRootRoute(): void
     {
-        $rootDef = new RouteDef();
+        $rootDef = RouteFactory::createRootDef()->def;
         $rootRoute = new Route($rootDef, parent: null, seg: '');
         self::assertSame('', $rootRoute->path);
     }
 
     public function testPathNestedRoutes(): void
     {
-        $rootDef = new RouteDef(children: [
+        $rootDef = RouteFactory::createRootDef([
             'sub' => $subDef = new RouteDef(children: [
                 'sub-sub' => $subSubDef = new RouteDef(params: [
                     0 => null,
                 ]),
             ]),
-        ]);
+        ])->def;
 
         $root = new Route($rootDef, parent: null, seg: '');
         $subRoute = new Route($subDef, $root, 'sub');
@@ -236,19 +247,14 @@ final class RouteTest extends TestCase
         $rootRoute = RouteFactory::createRootRoute([
             '_' => $parentDef = new RouteDef(null, children: [
                 '' => $def = new RouteDef(
-                    $staticPageConf = PageParamFactory::createStaticConf(
+                    PageParamFactory::createStaticConf(
                         controllerFqcn: Controller1::class,
-                        baseUrl: self::BASE_URL,
                     ),
                     params: [
                         0 => null,
-                        1 => $pageConf2Params = new EntPageConf(
-                            UserRepo::class,
-                            'Hey {{ name }}!',
+                        1 => new PageConf(
                             Controller2::class,
-                            self::BASE_URL,
-                            true,
-                            true,
+                            new EntTitle(UserRepo::class, 'Hey {{ name }}!'),
                         ),
                     ],
                 ),
@@ -263,10 +269,10 @@ final class RouteTest extends TestCase
         $routeParams0 = new Route($def, $parentRoute, '');
         $pageParams0Expected = new Page(
             null,
-            $staticPageConf->getTitle(),
-            $staticPageConf->getBaseUrl() . '/_/',
-            $staticPageConf->isIndexed(),
-            $staticPageConf->isInHierarchy(),
+            '_',
+            self::BASE_URL . '/_/',
+            isIndexed: true,
+            isPartOfHierarchy: true,
         );
         self::assertEquals('/_/', $routeParams0->path);
         self::assertEquals($pageParams0Expected, $this->pageFactory->create($routeParams0));
@@ -288,26 +294,16 @@ final class RouteTest extends TestCase
     public function testNestedPages(): void
     {
         $seg = 'child';
-        $pageConf = new StaticPageConf(
-            'Child Page',
-            Controller1::class,
-            self::BASE_URL,
-            isIndexed: false,
-            isInHierarchy: false,
-        );
-        $rootPageConf = new StaticPageConf(
-            'Home Page',
-            Controller2::class,
-            self::BASE_URL,
-            isIndexed: true,
-            isInHierarchy: true,
-        );
-        $rootDef = new RouteDef(
-            $rootPageConf,
-            children: [
-                $seg => $def = new RouteDef($pageConf),
+        $rootDef = RouteFactory::createRootDef(
+            [
+                $seg => $def = new RouteDef(
+                    new PageConf(Controller1::class, 'Child Page'),
+                    isIndexed: false,
+                    isInHierarchy: false,
+                ),
             ],
-        );
+            new PageConf(Controller2::class, 'Home Page'),
+        )->def;
 
         $route = new Route(
             $def,
@@ -317,17 +313,17 @@ final class RouteTest extends TestCase
 
         $rootPageExpected = new Page(
             null,
-            $rootPageConf->getTitle(),
-            $rootPageConf->getBaseUrl(),
-            $rootPageConf->isIndexed(),
-            $rootPageConf->isInHierarchy(),
+            'Home Page',
+            self::BASE_URL,
+            isIndexed: true,
+            isPartOfHierarchy: true,
         );
         $childPageExpected = new Page(
             $rootPageExpected,
-            $pageConf->getTitle(),
+            'Child Page',
             self::BASE_URL . "/$seg",
-            $pageConf->isIndexed(),
-            $pageConf->isInHierarchy(),
+            isIndexed: false,
+            isPartOfHierarchy: false,
         );
 
         // Testing the parent before the sub-route as the errors would propagate.

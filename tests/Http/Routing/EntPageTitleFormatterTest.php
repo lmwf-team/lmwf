@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\Http\Routing;
 
-use LMWF\Http\DataStructures\EntPageConf;
 use LMWF\Http\Routing\EntPageTitleFormatter;
 use LMWF\Tests\Mocks\ContainerMock;
 use LMWF\Tests\Mocks\UserRepo;

@@ -6,8 +6,6 @@ namespace LMWF\Http\DataStructures;
 
 use InvalidArgumentException;
 use LMWF\ErrorHandling\ExceptionCode;
-use LMWF\Http\DataStructures\IPageConf;
-use LMWF\Http\DataStructures\StaticPageConf;
 
 /**
  * Associates a page configuration or null to a consecutive set of HTTP path
@@ -28,7 +26,7 @@ use LMWF\Http\DataStructures\StaticPageConf;
 final readonly class RouteDef
 {
     /**
-     * @param null|IPageConf $noParamConf The route configuration for
+     * @param null|PageConf $noParamConf The route configuration for
      * routes of this definition that did not receive any parameters. It's not
      * merged with $params for multiple reasons: makes counting actual parameters
      * easier (though the first segment could be considered a paraeter in its
@@ -38,16 +36,23 @@ final readonly class RouteDef
      * Defining a configuration for each number of parameters, including 0,
      * also allows us to remove the NotEnoughParams exception and the code
      * to check it is thrown.
-     * @param list<null|IPageConf> $params Route configuration
+     * @param list<null|PageConf> $params Route configuration
      * for each index of the last received route parameter.
      * @param array<string, self> $children The child routes as an array of route definitions, indexed by the path segment through which they are accessed.
-     * @param list<string> $roles Roles for this route definition and its descendants if not overwritten.
+     * @param non-empty-list<string>|Access|Inherit $roles Roles allowed to access
+     * this route, and its descendants unless they are more restrictive.
+     * @param bool|Inherit $isIndexed Whether search engines can index the pages
+     * of this route.
+     * @param bool|Inherit $isInHierarchy Whether the pages of this route are
+     * part of the page hierarchy.
      */
     public function __construct(
-        public null|IPageConf $noParamConf = null,
+        public null|PageConf $noParamConf = null,
         public array $params = [],
         public array $children = [],
-        public array $roles = [],
+        public array|Access|Inherit $roles = Inherit::FromParent,
+        public bool|Inherit $isIndexed = Inherit::FromParent,
+        public bool|Inherit $isInHierarchy = Inherit::FromParent,
     ) {
         if (!array_is_list($params)) {
             throw new InvalidArgumentException(
@@ -57,9 +62,9 @@ final readonly class RouteDef
         }
         // @todo Check type of value
         foreach ($this->params as $iParam => $conf) {
-            if (null !== $conf && !$conf instanceof IPageConf) {
+            if (null !== $conf && !$conf instanceof PageConf) {
                 throw new InvalidArgumentException(
-                    "Configuration for {$iParam} route parameters must be an array containing only IPageConf or null values.",
+                    "Configuration for {$iParam} route parameters must be an array containing only PageConf or null values.",
                     ExceptionCode::HTTP_DATASTRUCTURES_ROUTEDEF_PAGE_CONF_VALUE_INVALID_TYPE->value,
                 );
             }
@@ -80,6 +85,15 @@ final readonly class RouteDef
             }
         }
 
+        if (!is_array($roles)) {
+            return;
+        }
+        if ([] === $roles) {
+            throw new InvalidArgumentException(
+                'The list of roles cannot be empty. Use Access::Public to allow everyone, or Inherit::FromParent to use the roles of the parent.',
+                ExceptionCode::HTTP_DATASTRUCTURES_ROUTEDEF_ROLES_ARE_EMPTY->value,
+            );
+        }
         foreach ($roles as $role) {
             if (!is_string($role)) {
                 throw new InvalidArgumentException(

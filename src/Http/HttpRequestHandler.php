@@ -83,14 +83,14 @@ final class HttpRequestHandler
             Log::info("Request matches route with no page configuration for this number of parameters.");
             return new ControllerIssue(ControllerIssueCode::ResourceNotFound);
         }
-        $controllerFqcn = $pageConf->getControllerFqcn();
+        $controllerFqcn = $pageConf->controllerFqcn;
         Log::info("Request matches route with controller \"{$controllerFqcn}\".");
         $controller = $this->container->get($controllerFqcn);
 
         // @todo Add real role system
         $userRoles = $this->session->isUserLoggedIn() ? ['ADMIN'] : ['VISITOR'];
 
-        if (count($route->roles) > 0) {
+        if (is_array($route->roles)) {
             Log::info("Route roles are \"" . implode(",", $route->roles) . "\".");
             $isAllowed = false;
             foreach ($userRoles as $role) {

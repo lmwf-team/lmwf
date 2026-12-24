@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace LMWF\Tests\Http\Factory;
 
 use LMWF\DataStructures\Page;
-use LMWF\Http\DataStructures\EntPageConf;
+use LMWF\Http\DataStructures\EntTitle;
+use LMWF\Http\DataStructures\PageConf;
 use LMWF\Http\DataStructures\RouteDef;
 use LMWF\Http\Factory\PageFactory;
 use LMWF\Http\Routing\EntPageTitleFormatter;
 use LMWF\Http\Routing\Route;
+use LMWF\Tests\Factory\HttpConfFactory;
 use LMWF\Tests\Factory\RouteFactory;
 use LMWF\Tests\Mocks\ContainerMock;
 use LMWF\Tests\Mocks\UnderscoreController;
@@ -27,7 +29,7 @@ final class PageFactoryTest extends TestCase
     {
         $this->factory = new PageFactory(new EntPageTitleFormatter(new ContainerMock([
             UserRepo::class => new UserRepo(),
-        ])));
+        ])), HttpConfFactory::create(self::BASE_URL));
     }
 
     public function testCreation(): void
@@ -38,13 +40,9 @@ final class PageFactoryTest extends TestCase
             '{{ a }}' => UserRepo::USER_A,
         ];
         foreach ($expectedFormattedStrings as $format => $output) {
-            $entConf = new EntPageConf(
-                UserRepo::class,
-                $format,
+            $entConf = new PageConf(
                 UnderscoreController::class,
-                self::BASE_URL,
-                indexed: true,
-                inHierarchy: true,
+                new EntTitle(UserRepo::class, $format),
             );
             $rootRoute = RouteFactory::createRootRoute([
                 '_' => $def = new RouteDef(null, [$entConf]),
@@ -68,13 +66,9 @@ final class PageFactoryTest extends TestCase
 
     public function testWithWildCard(): void
     {
-        $entConf = new EntPageConf(
-            UserRepo::class,
-            '{{ name }}',
+        $entConf = new PageConf(
             UnderscoreController::class,
-            self::BASE_URL,
-            indexed: true,
-            inHierarchy: true,
+            new EntTitle(UserRepo::class, '{{ name }}'),
         );
         $rootRoute = RouteFactory::createRootRoute([
             '_' => $parentDef = new RouteDef(children: [

@@ -4,37 +4,43 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\Factory;
 
+use LMWF\Http\DataStructures\Access;
+use LMWF\Http\DataStructures\PageConf;
+use LMWF\Http\DataStructures\RootRouteDef;
 use LMWF\Http\DataStructures\RouteDef;
-use LMWF\Http\DataStructures\StaticPageConf;
 use LMWF\Http\Routing\Route;
-use LMWF\Tests\Mocks\UnderscoreController;
 
 final readonly class RouteFactory
 {
     /**
      * @param array<string, RouteDef> $children
+     * @param non-empty-list<string>|Access $roles
      */
-    public static function createRootRoute(
+    public static function createRootDef(
         array $children = [],
-    ): Route {
-        $routeDef = new RouteDef(children: $children);
-        return new Route($routeDef, parent: null, seg: '');
+        ?PageConf $page = null,
+        array|Access $roles = Access::Public,
+        bool $isIndexed = true,
+        bool $isInHierarchy = true,
+    ): RootRouteDef {
+        return new RootRouteDef($roles, $isIndexed, $isInHierarchy, $page, $children);
     }
 
     /**
-     * @param  array<string, RouteDef> $children
+     * @param array<string, RouteDef> $children
      */
-    public static function createDef(
-        string $title = '_',
-        string $controllerFqcn = UnderscoreController::class,
-        string $baseUrl = '_',
-        bool $isIndexed = true,
-        bool $isPartOfHierarchy = true,
+    public static function createRootRoute(
         array $children = [],
-    ): RouteDef {
-        return new RouteDef(
-            new StaticPageConf($title, $controllerFqcn, $baseUrl, $isIndexed, $isPartOfHierarchy),
-            children: $children,
-        );
+        ?PageConf $page = null,
+    ): Route {
+        return new Route(self::createRootDef($children, $page)->def, parent: null, seg: '');
+    }
+
+    /**
+     * @param array<string, RouteDef> $children
+     */
+    public static function createDef(array $children = []): RouteDef
+    {
+        return new RouteDef(PageParamFactory::createStaticConf(), children: $children);
     }
 }

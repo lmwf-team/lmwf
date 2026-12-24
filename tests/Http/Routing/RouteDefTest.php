@@ -43,6 +43,12 @@ final class RouteDefTest extends TestCase
         new RouteDef(roles: [1]);
     }
 
+    public function testWithEmptyRoles(): void
+    {
+        $this->expectExceptionCode(ExceptionCode::HTTP_DATASTRUCTURES_ROUTEDEF_ROLES_ARE_EMPTY->value);
+        new RouteDef(roles: []);
+    }
+
     public function testSubroutesWithNoRouteId(): void
     {
         $this->expectExceptionCode(ExceptionCode::HTTP_DATASTRUCTURES_ROUTEDEF_SUBROUTE_PATH_SEGMENT_IS_NOT_A_STRING->value);

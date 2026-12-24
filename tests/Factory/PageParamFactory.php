@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\Factory;
 
-use LMWF\Http\DataStructures\IPageConf;
-use LMWF\Http\DataStructures\StaticPageConf;
-use LMWF\Tests\Mocks\Controller2;
+use LMWF\Http\Controller\IRoutedController;
+use LMWF\Http\DataStructures\PageConf;
 use LMWF\Tests\Mocks\UnderscoreController;
 
 /**
@@ -14,13 +13,13 @@ use LMWF\Tests\Mocks\UnderscoreController;
  */
 final readonly class PageParamFactory
 {
+    /**
+     * @param class-string<IRoutedController> $controllerFqcn
+     */
     public static function createStaticConf(
         string $controllerFqcn = UnderscoreController::class,
         string $title = '_',
-        string $baseUrl = '_',
-        bool $isIndexed = true,
-        bool $isInHierarchy = true,
-    ): IPageConf {
-        return new StaticPageConf($title, $controllerFqcn, $baseUrl, $isIndexed, $isInHierarchy);
+    ): PageConf {
+        return new PageConf($controllerFqcn, $title);
     }
 }

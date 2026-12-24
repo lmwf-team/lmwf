@@ -32,6 +32,8 @@ parameters:
             enabled: false
         noExtends:
             enabled: false
+        noTernary:
+            enabled: false
         noSwitch:
             enabled: false
         noParameterWithNullDefaultValue:
