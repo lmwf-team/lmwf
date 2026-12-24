@@ -1,0 +1,19 @@
+name: Deptrac
+
+on:
+  push:
+    branches: [ "master" ]
+
+permissions:
+  contents: read
+
+jobs:
+  deptrac-jn:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/set-up-repository
+
+      - name: Run deptrac
+        run: ./dev/deptrac.sh --no-progress

@@ -110,7 +110,7 @@ docker compose up -d
 
 ### Module
 
-- The library's core code is divided into modules, one per folder in `src/` (except Kernel, whose classes are directly in `src/`). Dependencies between these modules are defined in `dev/deptrac/deptrac.yaml` and checked with deptrac (`dev/deptrac.sh`). This provides automatically generated documentation. @todo Check module dependencies CI, make it fail in case of failure.
+- The library's core code is divided into modules, one per folder in `src/` (except Kernel, whose classes are directly in `src/`). Dependencies between these modules are defined in `dev/deptrac/deptrac.yaml` and checked with deptrac (`dev/deptrac.sh`). This provides automatically generated documentation.
 - Every class must belong to a module, and modules must not depend on each other in a circular way. When adding a module, add it to both `dev/deptrac/deptrac.yaml` and the table below.
 - A module is meant to correspond to a feature or group of features available to the developer that makes sense in itself and not only in the context of another module.
 - A module defines its own settings in a class (e.g. `FileConf`), received through constructors. It must never depend on the app's global configuration.
