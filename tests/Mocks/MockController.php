@@ -11,7 +11,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use SebastianBergmann\CodeCoverage\MethodNotImplementedException;
 
-class MockController implements IRoutedController
+abstract class MockController implements IRoutedController
 {
     #[\Override]
     public function generateResponse(

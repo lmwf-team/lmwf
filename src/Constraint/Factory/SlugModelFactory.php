@@ -7,7 +7,7 @@ namespace LMWF\Constraint\Factory;
 use LMWF\Constraint\Type\StringModel;
 use LMWF\DataStructures\Slug;
 
-class SlugModelFactory
+final class SlugModelFactory
 {
     public function getSlugModel(bool $isNullable = false): StringModel
     {

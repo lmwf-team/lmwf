@@ -9,7 +9,7 @@ use Throwable;
 /**
  * Thrown when the submittable could not find any value from the request.
  */
-class MissingInputException extends ExtractionException
+final class MissingInputException extends ExtractionException
 {
     public function __construct(string $inputName, ?Throwable $previous = null)
     {

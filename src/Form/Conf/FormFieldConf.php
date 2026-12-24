@@ -17,7 +17,7 @@ use LMWF\Form\Defaults\IDefaultCallable;
  *
  * @phpstan-type fieldvalues iterable<array{text: string, value: int|string}>
  */
-readonly class FormFieldConf
+final readonly class FormFieldConf
 {
     /**
      * @template T

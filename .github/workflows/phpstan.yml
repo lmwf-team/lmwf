@@ -3,6 +3,8 @@ name: PHPStan Level 10
 on:
   push:
     branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
 
 permissions:
   contents: read

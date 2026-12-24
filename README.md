@@ -106,10 +106,10 @@ docker compose up -d
 
 #### Coding
 
-- Prefer final classes. Checked by ergebnis/phpstan-rules's "final". (@todo)
+- Classes must be final, or abstract if they are meant to be extended. Checked by ergebnis/phpstan-rules's "final"; exceptions are listed in `dev/phpstan/phpstan.neon`.
 - Prefer immutable classes, make classes readonly. Checked by @todo.
 - Use `declare(strict_types=1)` at the top of every PHP file. Checked by ergebnis's "declareStrictTypes".
-- Adhere to PSR-12 coding standard. @todo
+- Adhere to PSR-12 coding standard. Checked by phpcs (`dev/psr12.sh`).
 - Follow the PSR-4 organisation. @todo PHP-CS-Fixer
 - Use return types rather than exceptions as much as possible. @todo
 - Runtime errors should be limited, attempt to have as much as possible validable statically.

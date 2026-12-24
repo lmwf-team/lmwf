@@ -4,6 +4,6 @@ declare(strict_types=1);
 
 namespace LMWF\Constraint\Value;
 
-class UploadedImageConstraint implements IUploadedImageConstraint
+final class UploadedImageConstraint implements IUploadedImageConstraint
 {
 }

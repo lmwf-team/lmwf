@@ -9,7 +9,7 @@ use LMWF\DataStructures\AppPosIntArray;
 use LMWF\DataStructures\AppObject;
 use LMWF\DataStructures\ImmutableArray;
 
-class CollectionFactory
+final class CollectionFactory
 {
     /**
      * @param list<mixed> $list

@@ -10,7 +10,7 @@ use LMWF\Http\Routing\Route;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
-class PathController implements IRoutedController
+final class PathController implements IRoutedController
 {
     #[\Override]
     public function generateResponse(

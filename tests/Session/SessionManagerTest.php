@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The PHP session itself is not available in CLI, so the renewal of its ID is
- * not covered.
+ * tested in SessionHttpTest.
  */
 final class SessionManagerTest extends TestCase
 {

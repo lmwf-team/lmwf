@@ -10,7 +10,7 @@ use Throwable;
 /**
  * Thrown by a submittable when no value could be extracted from the request.
  */
-class ExtractionException extends InvalidArgumentException
+abstract class ExtractionException extends InvalidArgumentException
 {
     public function __construct(
         string $message = '',

@@ -9,7 +9,7 @@ use LMWF\Http\Controller\IController;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
-class MethodNotSupportedController implements IController
+final class MethodNotSupportedController implements IController
 {
     #[\Override]
     public function generateResponse(

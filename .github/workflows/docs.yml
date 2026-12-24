@@ -22,6 +22,8 @@ concurrency:
 jobs:
   # Single deploy job since we're just deploying
   deploy:
+    # PHPUnit also runs on pull requests, which must not be deployed.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'push'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

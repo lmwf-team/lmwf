@@ -9,7 +9,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use SebastianBergmann\CodeCoverage\MethodNotImplementedException;
 
-class RandomErrorController implements IController
+final class RandomErrorController implements IController
 {
     #[\Override]
     public function generateResponse(

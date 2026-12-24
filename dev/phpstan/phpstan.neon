@@ -49,6 +49,9 @@ parameters:
         noAssignByReference:
             enabled: false
         final:
-            enabled: false
+            enabled: true
+            classesNotRequiredToBeAbstractOrFinal:
+                # Thrown as is, and extended by NullDbDataNotAllowedException.
+                - LMWF\Database\Exceptions\InvalidDbDataException
         noParameterWithContainerTypeDeclaration:
             enabled: false
