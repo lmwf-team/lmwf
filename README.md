@@ -37,7 +37,7 @@ Simple Web Application: A server-rendered, database-backed PHP website.
 
 ### Project summary
 
-LMWF is a project that intends to provide a framework for building reliable simple web applications, while avoiding some of the pitfalls other more popular and powerful web framework fell into, including: being too complex with a codebase too important, modifying known tools in obscure ways (e.g. adding scripts to Composer to modify its behavior) requiring too many dependencies and PHP extensions (Doctrine...).
+The goal of the LMWF project is to provide a library that makes it straightforward to create robust, maintainable, secure, performant web applications with only a recent version of PHP, a minimal number of extensions and Composer dependencies, and with a code that can be read and understood by humans (reducing the need for automated code generation and complex CLI tools). It attempts to avoid some of the pitfalls other more popular and powerful web framework possess, including: being too complex with a codebase too important, modifying known tools in obscure ways (e.g. adding scripts to Composer to modify its behavior) requiring too many dependencies and PHP extensions (Doctrine...).
 
 Its goal is not to provide an ORM or a query builder.
 
@@ -98,13 +98,18 @@ docker compose up -d
 
 ### Core Values
 
-1. The library strives for availability, which explains the emphasis on a minimal size, number of dependencies and explains why PHP was chosen. PHP is widely available on web servers and hosting platforms. In addition, it is a simple language to learn (though it is harder to write clean code with it). The only exception is the version of PHP, which aims to be always the latest available version.
+1. The library strives for availability, which explains the emphasis on a minimal size, number of dependencies and explains why PHP was chosen. PHP is widely available on web servers and hosting platforms. In addition, it is a simple language to learn (though it is harder to write clean code with it). The only exception is the version of PHP: the library always requires the latest one. This is a deliberate tradeoff: fewer hosting platforms are supported at first, but newer versions of PHP allow for more static checks, and for simpler and faster code.
 2. The project also aims for simplicity, so that it is easier to be used and mastered (and potentially, contributed by) by developers. This means the code's quantity needs to remain minimal, so that a developer can follow a request from entry point to repsonse by reading ordinary PHP.
 3. In line with value #2, project must not modify Composer's behavior or provide complicated CLI tools particularly for code generation, unlike Symfony and Laravel. The code should be written by the developer directly (or by an AI), if it needs to be automated this could be a bad sign. 
-4. In line with value #2, the project must not abstract SQL.
+4. In line with value #2, the project must not abstract SQL. SQL is a language that developers already know, and a query that is written in the code can be read, optimized and tested directly in the database.
+   - The developer writes the queries, and executes them with PDO. The library must not generate, compose or hide them: no ORM, no query builder, no lazy loading.
+   - The library only works on what surrounds a query: it converts the app's data into parameters for PDO, and the returned rows (including those of a join) into the app's format. The models it uses for that describe data, not queries.
+   - The same goes for the planned database tools: they can connect to the database and apply changes to its schema, but these changes are written in SQL by the developer.
 5. Errors are caught are early as possible (static first, then boot, then as early as possible at runtime), with a particular emphasis on static checking. This applies above all to the website's own code: prefer APIs that let PHPStan report the developer's mistakes, i.e. typed objects, enums and functions rather than strings, arrays, and files returning values.
 6. Security-by-default: the library should only offer the most secure variants it has, and let the developer opt-out explicitely on a case-by-case basis.
 7. Guidelines should be statically enforceable, to the extent it is possible.
+8. Exceptions are for the developer's mistakes, return values are for everything else. Anything that a user can cause (invalid form, wrong CSRF token, unknown page, file too big...) is an expected result: it must be part of the function's return type, so that PHPStan reports the cases that the developer forgot to handle. An exception means that the code, the configuration or the server has to be fixed.
+9. Performance: a request should only execute the code it needs. The code and the configuration of a website must be cacheable: they are written in plain PHP, which OPcache keeps in memory, and the dependency injection container is compiled in production. Data that is expensive to compute could also be cached with APCu, but it must remain optional, in line with value #1. Performance must not come at the expense of simplicity (value #2) or security (value #6).
 
 ### Development guideline
 
@@ -121,7 +126,9 @@ docker compose up -d
 - Use `declare(strict_types=1)` at the top of every PHP file. Checked by ergebnis's "declareStrictTypes".
 - Adhere to PSR-12 coding standard. Checked by phpcs (`dev/psr12.sh`).
 - Follow the PSR-4 organisation. @todo PHP-CS-Fixer
-- Use return types rather than exceptions as much as possible. @todo
+- Use return types rather than exceptions for anything that is not a developer's mistake (see core value #8). Checked by @todo.
+- Follow the dependency injection model: a class receives the services and the settings it needs through its constructor, and must not use global or static state. It must not fetch them from the container either, except to instantiate the classes named in the configuration (controllers, repositories, role provider). The only exception is `Log`, which is static and initialized by `Kernel`: it can be needed anywhere and never changes a result, so injecting it would only make constructors longer. Checked by @todo.
+- Store data in structs: final readonly classes with public properties, which check their values in their constructor and do not depend on any service. Each module keeps its own in its `Struct` sub-namespace (e.g. `LMWF\Http\Struct`). Checked by @todo.
 - Runtime errors should be limited, attempt to have as much as possible validable statically.
 
 ### Module
