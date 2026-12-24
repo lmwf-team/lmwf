@@ -1,5 +1,6 @@
-.phpdoc
 *.cache
+.local
+.phpdoc
 /docs
 /vendor
 /xml-coverage
