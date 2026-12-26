@@ -6,6 +6,7 @@ namespace LMWF\Tests\Database;
 
 use DateTimeImmutable;
 use LMWF\Database\DbEntityManager;
+use LMWF\Database\Exceptions\InvalidDbDataException;
 use LMWF\Database\Exceptions\NullDbDataNotAllowedException;
 use LMWF\DataStructures\Factory\CollectionFactory;
 use LMWF\Constraint\Struct\BoolModel;
@@ -447,5 +448,21 @@ final class DbEntityManagerTest extends TestCase
             StringEnum::B,
             $this->em->convertDbScalar(StringEnum::B->value, $model),
         );
+    }
+
+    public function testNullStringEnum(): void
+    {
+        self::assertNull(
+            $this->em->convertDbScalar(null, new StringEnumModel(StringEnum::cases(), isNullable: true)),
+        );
+
+        $this->expectException(NullDbDataNotAllowedException::class);
+        $this->em->convertDbScalar(null, new StringEnumModel(StringEnum::cases()));
+    }
+
+    public function testUnknownStringEnumCase(): void
+    {
+        $this->expectException(InvalidDbDataException::class);
+        $this->em->convertDbScalar('non-existing', new StringEnumModel(StringEnum::cases(), isNullable: true));
     }
 }

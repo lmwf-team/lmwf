@@ -113,7 +113,7 @@ final class DbEntityManager
             return intval($dbData);
         } elseif ($model instanceof StringModel && is_string($dbData)) {
             return $dbData;
-        } elseif ($model instanceof StringEnumModel) {
+        } elseif ($model instanceof StringEnumModel && is_string($dbData)) {
             foreach ($model->cases as $case) {
                 if ($case->value === $dbData) {
                     return $case;
