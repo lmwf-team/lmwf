@@ -6,6 +6,7 @@ namespace LMWF;
 
 use DI\ContainerBuilder;
 use ErrorException;
+use LMWF\Database\Struct\DatabaseConf;
 use LMWF\ErrorHandling\Log;
 use LMWF\File\Struct\FileConf;
 use LMWF\File\FileService;
@@ -43,6 +44,7 @@ final class Kernel
      * services, including the objects storing its own settings.
      * @param ?LoggerInterface $logger A logger to initialize the Log class
      * with.
+     * @param ?DatabaseConf $databaseConf Only needed if the app uses a database.
      */
     public static function init(
         KernelConf $kernelConf,
@@ -52,6 +54,7 @@ final class Kernel
         array $containerDefinitions = [],
         ?LoggerInterface $logger = null,
         bool $setCustomErrorHandler = true,
+        ?DatabaseConf $databaseConf = null,
     ): ContainerInterface {
         $cb = new ContainerBuilder();
         if (!$kernelConf->isDev) {
@@ -68,6 +71,12 @@ final class Kernel
                 FileConf::class => $fileConf,
                 // PHP-DI does not inject optional parameters by itself.
                 FormFactory::class => autowire()->constructorParameter('fileService', get(FileService::class)),
+            ];
+        }
+
+        if (null !== $databaseConf) {
+            $containerDefinitions += [
+                DatabaseConf::class => $databaseConf,
             ];
         }
 

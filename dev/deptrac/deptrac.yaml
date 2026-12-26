@@ -88,6 +88,8 @@ deptrac:
     Database:
       - Constraint
       - DataStructures
+      - ErrorHandling
+      - Profiling
     DataStructures:
       - ErrorHandling
     ErrorHandling:
@@ -105,6 +107,7 @@ deptrac:
       - ErrorHandling
       - Repo
     Kernel:
+      - Database
       - ErrorHandling
       - File
       - Form

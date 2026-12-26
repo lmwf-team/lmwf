@@ -11,6 +11,7 @@ use LMWF\Tests\Example\LocalConf;
 
 return new LocalConf(
     isDev: true,
-    dbDsn: 'mysql:host=localhost;dbname=example',
+    dbHost: 'localhost',
+    dbUsername: 'example',
     dbPwd: 'example',
 );

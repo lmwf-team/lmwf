@@ -10,11 +10,12 @@ namespace LMWF\Tests\Example;
 final readonly class LocalConf
 {
     /**
-     * @param non-empty-string $dbDsn
+     * @param non-empty-string $dbHost
      */
     public function __construct(
         public bool $isDev,
-        public string $dbDsn,
+        public string $dbHost,
+        public string $dbUsername,
         #[\SensitiveParameter]
         public string $dbPwd,
     ) {

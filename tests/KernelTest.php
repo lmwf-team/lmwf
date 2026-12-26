@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LMWF\Tests;
 
 use GuzzleHttp\Psr7\ServerRequest;
+use LMWF\Database\DatabaseManager;
 use LMWF\ErrorHandling\Enum\ExceptionCode;
 use LMWF\File\Struct\FileConf;
 use LMWF\Form\Struct\FormFieldConf;
@@ -58,7 +59,12 @@ final class KernelTest extends TestCase
     {
         $container = $this->initKernel(AppConf::kernel(), AppConf::file());
 
-        self::assertSame('mysql:host=localhost;dbname=example', $container->get(LocalConf::class)->dbDsn);
+        self::assertSame('localhost', $container->get(LocalConf::class)->dbHost);
+    }
+
+    public function testDatabaseManagerIsAvailable(): void
+    {
+        self::assertInstanceOf(DatabaseManager::class, $this->initKernel(AppConf::kernel(), null)->get(DatabaseManager::class));
     }
 
     public function testFormsWithoutFileConf(): void
@@ -124,6 +130,7 @@ final class KernelTest extends TestCase
                 SessionManager::class => $session,
             ],
             setCustomErrorHandler: false,
+            databaseConf: AppConf::database(),
         );
     }
 }

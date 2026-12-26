@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace LMWF\Tests\Example;
 
 use GuzzleHttp\Psr7\Response;
+use LMWF\Constraint\Factory\VarcharModelFactory;
+use LMWF\Database\Struct\DatabaseConf;
+use LMWF\Database\Struct\SchemaConf;
+use LMWF\Database\Struct\SqlFile;
 use LMWF\DataStructures\ImgFormat;
 use LMWF\File\Struct\FileConf;
 use LMWF\Http\Enum\Access;
@@ -91,6 +95,27 @@ final readonly class AppConf
             thumbnailFormats: [
                 'small' => new ImgFormat(minSizeX: 300, minSizeY: 300, webpQuality: 80),
             ],
+        );
+    }
+
+    public static function database(): DatabaseConf
+    {
+        $local = self::local();
+        $maxLength = (string) VarcharModelFactory::MAX_LENGTH;
+        return new DatabaseConf(
+            host: $local->dbHost,
+            name: 'example',
+            username: $local->dbUsername,
+            password: $local->dbPwd,
+            sqlDirPath: __DIR__ . '/sql',
+            schema: new SchemaConf(
+                tables: [new SqlFile('e_item.sql', [$maxLength])],
+                alters: [
+                    new SqlFile('alter_1.sql', [$maxLength]),
+                    new SqlFile('alter_2.sql'),
+                ],
+                views: [new SqlFile('v_item_visible.sql')],
+            ),
         );
     }
 

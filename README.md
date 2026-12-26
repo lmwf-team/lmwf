@@ -19,7 +19,7 @@ The goal of the LMWF project is to provide a library that makes it straightforwa
 
 Its goal is not to provide an ORM or a query builder.
 
-Support for a custom templating engine is planned, as well as tools to facilitate PDO connections and interactions with the database (connecting to the database, creating the tables, updating the schema).
+Support for a custom templating engine is planned.
 
 
 LMWF is composed of multiple modules. The following image is an overview of its modules. As it is dynamically generated, it is guaranteed to be up-to-date.
@@ -30,7 +30,7 @@ LMWF is composed of multiple modules. The following image is an overview of its 
 | Module | Description |
 | --- | --- |
 | Constraint | Models describing the expected type and constraints of data. |
-| Database | Converts data between the app's format and the database's (PDO) format. |
+| Database | Connects to the database, creates it and updates its schema. Converts data between the app's format and the database's (PDO) format. |
 | DataStructures | Immutable collections and small value objects (slug, filename...). |
 | ErrorHandling | Logging, exception codes and base exceptions. |
 | File | Uploaded files and image thumbnails. |
@@ -78,9 +78,9 @@ This section presents in more details the main goals of the project.
 2. The project also aims for simplicity, so that it is easier to be used and mastered (and potentially, contributed by) by developers. This means the code's quantity needs to remain minimal, so that a developer can follow a request from entry point to repsonse by reading ordinary PHP.
 3. In line with value #2, the project must not modify Composer's behavior or provide complicated CLI tools particularly for code generation, unlike Symfony and Laravel. The code should be written by the developer directly (or by an AI), if it needs to be automated this could be a bad sign. 
 4. In line with value #2, the project must not abstract SQL. SQL is a language that developers already know, and a query that is written in the code can be read, optimized and tested directly in the database.
-   - The developer writes the queries, and executes them with PDO. The library must not generate, compose or hide them: no ORM, no query builder, no lazy loading.
+   - The developer writes the queries, in the code or in SQL files, and the library executes them as they are. It must not generate, compose or hide them: no ORM, no query builder, no lazy loading.
    - The library only works on what surrounds a query: it converts the app's data into parameters for PDO, and the returned rows (including those of a join) into the app's format. The models it uses for that describe data, not queries.
-   - The same goes for the planned database tools: they can connect to the database and apply changes to its schema, but these changes are written in SQL by the developer.
+   - The same goes for the database tools: they can connect to the database and apply changes to its schema, but these changes are written in SQL by the developer.
 5. Errors are caught are early as possible (static first, then boot, then as early as possible at runtime), with a particular emphasis on static checking. This applies above all to the website's own code: prefer APIs that let PHPStan report the developer's mistakes, i.e. typed objects, enums and functions rather than strings, arrays, and files returning values.
 6. Security-by-default: the library should only offer the most secure variants it has, and let the developer opt-out explicitely on a case-by-case basis.
 7. Guidelines should be statically enforceable, to the extent it is possible.

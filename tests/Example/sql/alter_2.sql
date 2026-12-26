@@ -1,0 +1,1 @@
+ALTER TABLE e_item ADD item_is_visible BOOLEAN NOT NULL DEFAULT TRUE;
