@@ -2,11 +2,17 @@ includes:
     - ../../vendor/ergebnis/phpstan-rules/rules.neon
     - ../../vendor/phpstan/phpstan-strict-rules/rules.neon
     - ../../vendor/spaze/phpstan-disallowed-calls/extension.neon
+rules:
+    - LMWF\Tests\PHPStan\EnumRule
+    - LMWF\Tests\PHPStan\StructRule
 parameters:
     level: 10
     paths:
         - ../../src
         - ../../tests
+    excludePaths:
+        # Invalid on purpose, to test our rules.
+        - ../../tests/PHPStan/Fixture
     bootstrapFiles:
         - ../../vendor/autoload.php
     ignoreErrors:
@@ -18,6 +24,7 @@ parameters:
             path: ../../tests
     checkMissingCallableSignature: true
     checkMissingOverrideMethodAttribute: true
+    checkMissingOverridePropertyAttribute: true
     checkUninitializedProperties: true
     reportUnsafeArrayStringKeyCasting: 'prevent'
     treatPhpDocTypesAsCertain: false
