@@ -88,17 +88,20 @@ This section presents in more details the main goals of the project.
 8. Exceptions are for the developer's mistakes, return values are for everything else. Anything that a user can cause (invalid form, wrong CSRF token, unknown page, file too big...) is an expected result: it must be part of the function's return type, so that PHPStan reports the cases that the developer forgot to handle. An exception means that the code, the configuration or the server has to be fixed.
 9. Performance: a request should only execute the code it needs. The code and the configuration of a website must be cacheable: they are written in plain PHP, which OPcache keeps in memory, and the dependency injection container is compiled in production. Data that is expensive to compute could also be cached with APCu, but it must remain optional, in line with value #1. Performance must not come at the expense of simplicity (value #2) or security (value #6).
 
-### Development guideline
+### Rules
 
-#### Repository layout
+#### 1. Library File Hierarchy
 
-- `src/`: the library's code.
+The library is organized as a folder with the following hierarchy:
+
+- `src/`: the library's core code.
 - `tests/`: its tests.
-- `dev/`: development tools, meaning the scripts that run them and their configuration. They must not depend on Docker, as they are also used by the CI and the Git hooks.
-- `docker/`: anything specific to Docker, including helper scripts. The only exception is `compose.yaml`, which stays at the root. When a script exists in `dev/`, its Docker helper must only call it, so that each command is defined once.
+- `dev/`: development and code validation tools, meaning the scripts that run them and their configuration. They must not depend on Docker, as they are also used by the CI and the Git hooks.
+- `docker/`: anything specific to Docker, including helper scripts. The only exception is `compose.yaml`, which stays at the root of the library. When a script exists in `dev/`, its Docker helper must only call it, so that each command is defined once.
 
-#### Coding
+#### 2. PHP Code
 
+- The `src/` must only contain PHP classes, interfaces, and enums, organized into namespaces following the PSR-4 convention.
 - Classes must be final, or abstract if they are meant to be extended. Checked by ergebnis/phpstan-rules's "final"; exceptions are listed in `dev/phpstan/phpstan.neon`.
 - Prefer immutable classes, make classes readonly. Checked by @todo.
 - Use `declare(strict_types=1)` at the top of every PHP file. Checked by ergebnis's "declareStrictTypes".
