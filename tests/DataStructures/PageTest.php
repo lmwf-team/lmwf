@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace LMWF\Tests\DataStructures;
 
 use LMWF\DataStructures\Page;
-use LMWF\ErrorHandling\ExceptionCode;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use PHPUnit\Framework\TestCase;
 
 final class PageTest extends TestCase

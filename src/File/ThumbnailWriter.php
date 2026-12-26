@@ -6,6 +6,7 @@ namespace LMWF\File;
 
 use LMWF\DataStructures\Filename;
 use LMWF\DataStructures\Slug;
+use LMWF\File\Struct\FileConf;
 use UnexpectedValueException;
 
 final readonly class ThumbnailWriter

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LMWF\Session;
 
 use LMWF\DataStructures\Exceptions\UnexpectedPropertyType;
+use LMWF\Session\Struct\SessionConf;
 use RuntimeException;
 use UnexpectedValueException;
 

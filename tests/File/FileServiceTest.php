@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\File;
 
-use LMWF\File\FileConf;
+use LMWF\File\Struct\FileConf;
 use LMWF\File\FileService;
 use PHPUnit\Framework\TestCase;
 

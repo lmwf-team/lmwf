@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace LMWF\Http\Factory;
 
 use LMWF\DataStructures\Page;
-use LMWF\ErrorHandling\ExceptionCode;
-use LMWF\Http\DataStructures\EntTitle;
-use LMWF\Http\DataStructures\HttpConf;
-use LMWF\Http\Routing\{EntPageTitleFormatter, FormatErr};
-use LMWF\Http\Routing\Route;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
+use LMWF\Http\Struct\EntTitle;
+use LMWF\Http\Struct\HttpConf;
+use LMWF\Http\Routing\EntPageTitleFormatter;
+use LMWF\Http\Enum\FormatErr;
+use LMWF\Http\Struct\PageEntTitleErr;
+use LMWF\Http\Struct\Route;
 use UnexpectedValueException;
 
 final readonly class PageFactory

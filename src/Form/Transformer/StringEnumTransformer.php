@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace LMWF\Form\Transformer;
 
 use BackedEnum;
-use LMWF\Constraint\Type\StringEnumModel;
-use LMWF\Form\DataStructures\NonExistingEnumCase;
+use LMWF\Constraint\Struct\StringEnumModel;
+use LMWF\Form\Struct\NonExistingEnumCase;
 use Override;
 
 final class StringEnumTransformer extends AbstractStringTransformer implements IFormTransformer

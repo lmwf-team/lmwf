@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LMWF\Http\Routing;
 
+use LMWF\Http\Enum\FormatErr;
 use Psr\Container\ContainerInterface;
 use LMWF\Repo\IRepo;
 

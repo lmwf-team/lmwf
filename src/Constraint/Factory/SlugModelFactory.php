@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace LMWF\Constraint\Factory;
 
-use LMWF\Constraint\Type\StringModel;
+use LMWF\Constraint\Struct\StringModel;
 use LMWF\DataStructures\Slug;
 
 final class SlugModelFactory

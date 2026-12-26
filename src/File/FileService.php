@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LMWF\File;
 
 use LMWF\DataStructures\Filename;
+use LMWF\File\Struct\FileConf;
 
 final class FileService
 {

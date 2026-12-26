@@ -7,11 +7,11 @@ namespace LMWF;
 use DI\ContainerBuilder;
 use ErrorException;
 use LMWF\ErrorHandling\Log;
-use LMWF\File\FileConf;
+use LMWF\File\Struct\FileConf;
 use LMWF\File\FileService;
 use LMWF\Form\FormFactory;
-use LMWF\Http\DataStructures\HttpConf;
-use LMWF\Session\SessionConf;
+use LMWF\Http\Struct\HttpConf;
+use LMWF\Session\Struct\SessionConf;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 

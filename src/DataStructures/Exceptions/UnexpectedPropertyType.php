@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace LMWF\DataStructures\Exceptions;
 
 use LMWF\ErrorHandling\BaseUnexpectedValueException;
-use LMWF\ErrorHandling\ExceptionCode;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use Throwable;
 
 final class UnexpectedPropertyType extends BaseUnexpectedValueException

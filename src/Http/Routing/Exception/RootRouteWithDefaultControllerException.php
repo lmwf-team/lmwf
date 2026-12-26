@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace LMWF\Http\Routing\Exception;
 
 use DomainException;
-use LMWF\ErrorHandling\ExceptionCode;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use Throwable;
 
 final class RootRouteWithDefaultControllerException extends DomainException
@@ -16,7 +16,7 @@ final class RootRouteWithDefaultControllerException extends DomainException
     {
         parent::__construct(
             self::MESSAGE,
-            ExceptionCode::HTTP_ROUTING_ROUTE_ROOT_ROUTE_WITH_DFT_CONTROLLER->value,
+            ExceptionCode::HTTP_STRUCT_ROUTE_ROOT_ROUTE_WITH_DFT_CONTROLLER->value,
             $previous,
         );
     }

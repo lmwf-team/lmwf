@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace LMWF\Validation;
 
-use LMWF\Constraint\Type\StringEnumModel;
-use LMWF\Constraint\Value\IEnumConstraint;
-use LMWF\Constraint\Value\IRegexConstraint;
-use LMWF\Validation\Violation\IndividualViolation;
-use LMWF\Constraint\Type\StringModel;
-use LMWF\Validation\Violation\ScalarValueViolation;
-use LMWF\Validation\Violation\TypeViolation;
+use LMWF\Constraint\Struct\StringEnumModel;
+use LMWF\Constraint\Struct\IEnumConstraint;
+use LMWF\Constraint\Struct\IRegexConstraint;
+use LMWF\Validation\Struct\IndividualViolation;
+use LMWF\Constraint\Struct\StringModel;
+use LMWF\Validation\Struct\ScalarValueViolation;
+use LMWF\Validation\Struct\TypeViolation;
 
 final readonly class StringEnumValidator extends AbstractTypeValidator
 {
     public function __construct(
         private StringEnumModel $model,
     ) {
-        parent::__construct($model->getNotNullConstraint());
+        parent::__construct($model->notNullConstraint);
     }
 
     #[\Override]

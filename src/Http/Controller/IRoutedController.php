@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace LMWF\Http\Controller;
 
-use LMWF\Http\Controller\Issue\ControllerIssue;
-use LMWF\Http\Routing\Route;
+use LMWF\Http\Struct\ControllerIssue;
+use LMWF\Http\Struct\Route;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 

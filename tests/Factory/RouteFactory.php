@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\Factory;
 
-use LMWF\Http\DataStructures\Access;
-use LMWF\Http\DataStructures\PageConf;
-use LMWF\Http\DataStructures\RootRouteDef;
-use LMWF\Http\DataStructures\RouteDef;
-use LMWF\Http\Routing\Route;
+use LMWF\Http\Enum\Access;
+use LMWF\Http\Struct\PageConf;
+use LMWF\Http\Struct\RootRouteDef;
+use LMWF\Http\Struct\RouteDef;
+use LMWF\Http\Struct\Route;
 use LMWF\Http\Security\IRole;
 
 final readonly class RouteFactory

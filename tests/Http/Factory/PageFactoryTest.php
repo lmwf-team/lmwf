@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace LMWF\Tests\Http\Factory;
 
 use LMWF\DataStructures\Page;
-use LMWF\Http\DataStructures\EntTitle;
-use LMWF\Http\DataStructures\PageConf;
-use LMWF\Http\DataStructures\RouteDef;
+use LMWF\Http\Struct\EntTitle;
+use LMWF\Http\Struct\PageConf;
+use LMWF\Http\Struct\RouteDef;
 use LMWF\Http\Factory\PageFactory;
 use LMWF\Http\Routing\EntPageTitleFormatter;
-use LMWF\Http\Routing\Route;
+use LMWF\Http\Struct\Route;
 use LMWF\Tests\Factory\HttpConfFactory;
 use LMWF\Tests\Factory\RouteFactory;
 use LMWF\Tests\Mocks\ContainerMock;

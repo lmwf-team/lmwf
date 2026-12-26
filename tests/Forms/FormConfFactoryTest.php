@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\Forms;
 
-use LMWF\Constraint\Type\DataArrayModel;
-use LMWF\ErrorHandling\ExceptionCode;
+use LMWF\Constraint\Struct\DataArrayModel;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use LMWF\Form\Conf\FormConfFactory;
 use PHPUnit\Framework\TestCase;
 

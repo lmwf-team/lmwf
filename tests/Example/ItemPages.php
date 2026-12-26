@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace LMWF\Tests\Example;
 
 use GuzzleHttp\Psr7\Response;
-use LMWF\Http\Routing\Route;
+use LMWF\Http\Struct\Route;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface;
 

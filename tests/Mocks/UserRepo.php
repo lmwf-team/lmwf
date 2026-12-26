@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\Mocks;
 
-use LMWF\Constraint\Type\IModel;
+use LMWF\Constraint\Struct\IModel;
 use LMWF\DataStructures\AppObject;
 use LMWF\Repo\IRepo;
 

@@ -7,7 +7,7 @@ namespace LMWF\Form\Transformer;
 use LMWF\DataStructures\Filename;
 use LMWF\DataStructures\Slug;
 use LMWF\ErrorHandling\Log;
-use LMWF\Constraint\Value\IUploadedImageConstraint;
+use LMWF\Constraint\Struct\IUploadedImageConstraint;
 use LMWF\DataStructures\ImgFormat;
 use LMWF\File\FileService;
 use PHP_CodeSniffer\Files\File;

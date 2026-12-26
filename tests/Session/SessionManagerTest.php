@@ -6,7 +6,7 @@ namespace LMWF\Tests\Session;
 
 use LMWF\Form\Exceptions\WrongCsrfException;
 use LMWF\Form\Transformer\CsrfTransformer;
-use LMWF\Session\SessionConf;
+use LMWF\Session\Struct\SessionConf;
 use LMWF\Session\SessionManager;
 use PHPUnit\Framework\TestCase;
 

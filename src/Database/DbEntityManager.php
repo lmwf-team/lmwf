@@ -13,17 +13,17 @@ use LMWF\Database\Exceptions\NullDbDataNotAllowedException;
 use LMWF\DataStructures\AppList;
 use LMWF\DataStructures\AppObject;
 use LMWF\DataStructures\Factory\CollectionFactory;
-use LMWF\Constraint\Type\BoolModel;
-use LMWF\Constraint\Type\DateTimeModel;
-use LMWF\Constraint\Type\EntityModel;
-use LMWF\Constraint\Type\ForeignEntityModel;
-use LMWF\Constraint\Type\IntModel;
-use LMWF\Constraint\Type\IScalarModel;
-use LMWF\Constraint\Type\EntityListModel;
-use LMWF\Constraint\Type\ListModel;
-use LMWF\Constraint\Type\StringEnumModel;
-use LMWF\Constraint\Type\StringModel;
-use LMWF\Constraint\Value\EnumConstraint;
+use LMWF\Constraint\Struct\BoolModel;
+use LMWF\Constraint\Struct\DateTimeModel;
+use LMWF\Constraint\Struct\EntityModel;
+use LMWF\Constraint\Struct\ForeignEntityModel;
+use LMWF\Constraint\Struct\IntModel;
+use LMWF\Constraint\Struct\IScalarModel;
+use LMWF\Constraint\Struct\EntityListModel;
+use LMWF\Constraint\Struct\ListModel;
+use LMWF\Constraint\Struct\StringEnumModel;
+use LMWF\Constraint\Struct\StringModel;
+use LMWF\Constraint\Struct\EnumConstraint;
 use UnexpectedValueException;
 
 /**
@@ -120,7 +120,7 @@ final class DbEntityManager
                     return $case;
                 }
             }
-        } elseif ($model->isNullable() && is_null($dbData)) {
+        } elseif ($model->isNullable && is_null($dbData)) {
             return null;
         }
         if (null === $dbData) {
@@ -150,7 +150,7 @@ final class DbEntityManager
 
         $transientAppObject = [];
 
-        foreach ($model->getProperties() as $key => $property) {
+        foreach ($model->properties as $key => $property) {
             $value = null;
 
             if ($property instanceof ForeignEntityModel) {
@@ -159,32 +159,32 @@ final class DbEntityManager
                  * @todo Create method to get referenceId.
                  * @todo Should return null?
                  */
-                $referenceId = $dbRows[$index][$model->getIdentifier() . self::SEP . $property->getReferenceKeyInParent()];
+                $referenceId = $dbRows[$index][$model->identifier . self::SEP . $property->referenceKeyInParent];
                 if (null !== $referenceId && !is_string($referenceId) && !is_int($referenceId)) {
-                    throw new InvalidDbDataException($referenceId, $property, $property->getReferenceKeyInParent());
+                    throw new InvalidDbDataException($referenceId, $property, $property->referenceKeyInParent);
                 }
                 if (null !== $referenceId) {
                     $referencedRowNos = $this->getReferencedRowNos($dbRows, $property, $referenceId);
                     if (count($referencedRowNos) > 0) {
-                        $value = $this->convertDbRowsToAppObject($dbRows, $property->getEntityModel(), $referencedRowNos[0]);
-                    } elseif (!$property->isNullable()) {
-                        throw new UnexpectedValueException("Could not find specifed foreign entity using reference ID {$referenceId} and reference key {$property->getReferenceKeyInParent()} in parent and {$property->getReferencedKeyInChild()} in child for property {$key}.");
+                        $value = $this->convertDbRowsToAppObject($dbRows, $property->entityModel, $referencedRowNos[0]);
+                    } elseif (!$property->isNullable) {
+                        throw new UnexpectedValueException("Could not find specifed foreign entity using reference ID {$referenceId} and reference key {$property->referenceKeyInParent} in parent and {$property->referenceKeyInChild} in child for property {$key}.");
                     }
-                } elseif (!$property->isNullable()) {
+                } elseif (!$property->isNullable) {
                     // @todo Add test for this edge case.
                     throw new InvalidArgumentException('Mandatory sub entity reference id is null.');
                 }
             } elseif ($property instanceof EntityModel) {
                 $value = $this->convertDbRowsToAppObject($dbRows, $property, $index);
             } elseif ($property instanceof EntityListModel) {
-                $itemModel = $property->getItemModel();
-                $referenceId = $dbRows[$index][$model->getIdentifier() . self::SEP . $itemModel->getReferenceKeyInParent()];
+                $itemModel = $property->itemModel;
+                $referenceId = $dbRows[$index][$model->identifier . self::SEP . $itemModel->referenceKeyInParent];
                 if (null !== $referenceId && !is_string($referenceId) && !is_int($referenceId)) {
-                    throw new InvalidDbDataException($referenceId, $itemModel, $itemModel->getReferenceKeyInParent());
+                    throw new InvalidDbDataException($referenceId, $itemModel, $itemModel->referenceKeyInParent);
                 }
                 $value = $this->convertDbEntityList($dbRows, $property, $referenceId);
             } elseif ($property instanceof IScalarModel) {
-                $value = $this->convertDbScalar($dbRows[$index][$model->getIdentifier() . self::SEP . $key], $property);
+                $value = $this->convertDbScalar($dbRows[$index][$model->identifier . self::SEP . $key], $property);
             } else {
                 throw new UnexpectedValueException('Given property is not of any expected type.');
             }
@@ -201,15 +201,15 @@ final class DbEntityManager
      */
     public function convertDbEntityList(array $dbRows, EntityListModel $entityListModel, int|string|null $referenceId): array
     {
-        $itemModel = $entityListModel->getItemModel();
+        $itemModel = $entityListModel->itemModel;
         $appItems = [];
         $ids = [];
 
         foreach ($dbRows as $rowIndex => $row) {
-            $rowReferenceId = $row[$itemModel->getEntityModel()->getIdentifier() . self::SEP . $itemModel->getReferencedKeyInChild()];
-            $rowId = $row[$itemModel->getEntityModel()->getIdentifier() . self::SEP . $itemModel->getEntityModel()->getIdKey()];
+            $rowReferenceId = $row[$itemModel->entityModel->identifier . self::SEP . $itemModel->referenceKeyInChild];
+            $rowId = $row[$itemModel->entityModel->identifier . self::SEP . $itemModel->entityModel->idKey];
             if ((null === $referenceId || $rowReferenceId === $referenceId) && !in_array($rowId, $ids, strict: true)) {
-                $appItems[] = $this->convertDbRowsToAppObject($dbRows, $itemModel->getEntityModel(), $rowIndex);
+                $appItems[] = $this->convertDbRowsToAppObject($dbRows, $itemModel->entityModel, $rowIndex);
                 $ids[] = $rowId;
             }
         }
@@ -227,7 +227,7 @@ final class DbEntityManager
      */
     public function convertDbList(array $dbDataList, ListModel $listModel): array
     {
-        $itemModel = $listModel->getItemModel();
+        $itemModel = $listModel->itemModel;
         $appData = [];
         foreach ($dbDataList as $row) {
             $appData[] = $this->convertDbScalar($row, $itemModel);
@@ -243,7 +243,7 @@ final class DbEntityManager
         $appData = [];
         $ids = [];
         foreach ($dbRows as $rowNo => $row) {
-            $rowEntityId = $row[$itemModel->getIdentifier() . self::SEP . $itemModel->getIdKey()];
+            $rowEntityId = $row[$itemModel->identifier . self::SEP . $itemModel->idKey];
             if (!in_array($rowEntityId, $ids, strict: true)) {
                 $appData[] = $this->convertDbRowsToAppObject($dbRows, $itemModel, $rowNo);
                 $ids[] = $rowEntityId;
@@ -295,7 +295,7 @@ final class DbEntityManager
     ): array {
         $prunedDbRows = array_filter(
             $dbRows,
-            fn ($row) => $row[$property->getEntityModel()->getIdentifier() . self::SEP . $property->getReferencedKeyInChild()] === $referenceId,
+            fn ($row) => $row[$property->entityModel->identifier . self::SEP . $property->referenceKeyInChild] === $referenceId,
         );
 
         return array_keys($prunedDbRows);

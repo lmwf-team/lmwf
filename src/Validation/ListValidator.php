@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace LMWF\Validation;
 
-use LMWF\Constraint\Type\EntityListModel;
-use LMWF\Constraint\Type\ListModel;
-use LMWF\Validation\Violation\ListValueViolation;
-use LMWF\Validation\Violation\TypeViolation;
-use LMWF\Validation\Violation\ValueViolation;
+use LMWF\Constraint\Struct\EntityListModel;
+use LMWF\Constraint\Struct\ListModel;
+use LMWF\Validation\Struct\ListValueViolation;
+use LMWF\Validation\Struct\TypeViolation;
+use LMWF\Validation\Struct\ValueViolation;
 
 final readonly class ListValidator extends AbstractTypeValidator
 {
     public function __construct(
         private ListModel|EntityListModel $model,
     ) {
-        parent::__construct($model->getNotNullConstraint());
+        parent::__construct($model->notNullConstraint);
     }
 
     #[\Override]
@@ -25,7 +25,7 @@ final readonly class ListValidator extends AbstractTypeValidator
             return new TypeViolation($this->model);
         }
 
-        $validator = new ValidatorFactory()->create($this->model->getItemModel());
+        $validator = new ValidatorFactory()->create($this->model->itemModel);
         $violations = [];
         foreach ($value as $key => $item) {
             $validationResult = $validator->validate($item);

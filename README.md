@@ -23,6 +23,23 @@ LMWF is composed of multiple modules. The following image is an overview of its 
 
 ![Modules of LMWF](https://lmwf-team.github.io/lmwf/diagram.png)
 
+
+| Module | Description |
+| --- | --- |
+| Constraint | Models describing the expected type and constraints of data. |
+| Database | Converts data between the app's format and the database's (PDO) format. |
+| DataStructures | Immutable collections and small value objects (slug, filename...). |
+| ErrorHandling | Logging, exception codes and base exceptions. |
+| File | Uploaded files and image thumbnails. |
+| Form | Transforms submitted form data into the app's format, and checks CSRF tokens. |
+| Http | Routing, controllers, access control, and request/response handling. |
+| Kernel | Entry point: registers the configuration of each module, and initializes the container, logging and error handling. |
+| Profiling | Time measurements. |
+| Repo | Interface for retrieving persisted entities. |
+| SearchEngine | Ranks results against a search query. |
+| Session | Session data: current user, CSRF token, flash messages. |
+| Validation | Validates data against Constraint models and lists the violations. |
+
 ## Security
 
  - Deactivate `display_errors` and `display_warnings` in PHP settings. LMWF does not take care of that for you.
@@ -115,7 +132,8 @@ docker compose up -d
 
 #### Repository layout
 
-- `src/`: the library's code. `tests/`: its tests.
+- `src/`: the library's code.
+- `tests/`: its tests.
 - `dev/`: development tools, meaning the scripts that run them and their configuration. They must not depend on Docker, as they are also used by the CI and the Git hooks.
 - `docker/`: anything specific to Docker, including helper scripts. The only exception is `compose.yaml`, which stays at the root. When a script exists in `dev/`, its Docker helper must only call it, so that each command is defined once.
 
@@ -128,31 +146,16 @@ docker compose up -d
 - Follow the PSR-4 organisation. @todo PHP-CS-Fixer
 - Use return types rather than exceptions for anything that is not a developer's mistake (see core value #8). Checked by @todo.
 - Follow the dependency injection model: a class receives the services and the settings it needs through its constructor, and must not use global or static state. It must not fetch them from the container either, except to instantiate the classes named in the configuration (controllers, repositories, role provider). The only exception is `Log`, which is static and initialized by `Kernel`: it can be needed anywhere and never changes a result, so injecting it would only make constructors longer. Checked by @todo.
-- Store data in structs: final readonly classes with public properties, which check their values in their constructor and do not depend on any service. Each module keeps its own in its `Struct` sub-namespace (e.g. `LMWF\Http\Struct`). Checked by @todo.
+- Store data in structs: final readonly classes with public properties, which check their values in their constructor and do not depend on any service. Each module keeps its own, and the enums they use, in its `Struct` sub-namespace (e.g. `LMWF\Http\Struct`). Those shared by several modules are in the `DataStructures` module. Checked by @todo.
 - Runtime errors should be limited, attempt to have as much as possible validable statically.
 
 ### Module
 
 - The library's core code is divided into modules, one per folder in `src/` (except Kernel, whose classes are directly in `src/`). Dependencies between these modules are defined in `dev/deptrac/deptrac.yaml` and checked with deptrac (`dev/deptrac.sh`). This provides automatically generated documentation.
-- Every class must belong to a module, and modules must not depend on each other in a circular way. When adding a module, add it to both `dev/deptrac/deptrac.yaml` and the table below.
+- The library's core only consists of PHP classes. Every class must belong to a module, and modules must not depend on each other in a circular way. When adding a module, add it to both `dev/deptrac/deptrac.yaml` and the table below.
 - A module is meant to correspond to a feature or group of features available to the developer that makes sense in itself and not only in the context of another module.
 - A module defines its own settings in a class (e.g. `FileConf`), received through constructors. It must never depend on the app's global configuration.
-
-| Module | Description |
-| --- | --- |
-| Constraint | Models describing the expected type and constraints of data. |
-| Database | Converts data between the app's format and the database's (PDO) format. |
-| DataStructures | Immutable collections and small value objects (slug, filename...). |
-| ErrorHandling | Logging, exception codes and base exceptions. |
-| File | Uploaded files and image thumbnails. |
-| Form | Transforms submitted form data into the app's format, and checks CSRF tokens. |
-| Http | Routing, controllers, access control, and request/response handling. |
-| Kernel | Entry point: registers the configuration of each module, and initializes the container, logging and error handling. |
-| Profiling | Time measurements. |
-| Repo | Interface for retrieving persisted entities. |
-| SearchEngine | Ranks results against a search query. |
-| Session | Session data: current user, CSRF token, flash messages. |
-| Validation | Validates data against Constraint models and lists the violations. |
+- Each module's structs (final, readonly class with only public properties) must go in its `Struct` sub-namespace, and each module's enums must go in its 'Enum' sub-namespace.
 
 ## Scripting
 

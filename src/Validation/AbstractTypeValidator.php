@@ -6,23 +6,23 @@ namespace LMWF\Validation;
 
 use BadMethodCallException;
 use InvalidArgumentException;
-use LMWF\Constraint\Value\INotNullConstraint;
-use LMWF\Constraint\Type\ArrayModel;
-use LMWF\Validation\Violation\IndividualViolation;
-use LMWF\Constraint\Type\IModel;
-use LMWF\Constraint\Type\BoolModel;
-use LMWF\Constraint\Type\DataArrayModel;
-use LMWF\Constraint\Type\DateTimeModel;
-use LMWF\Constraint\Type\EntityListModel;
-use LMWF\Constraint\Type\EntityModel;
-use LMWF\Constraint\Type\ForeignEntityModel;
-use LMWF\Constraint\Type\IntModel;
-use LMWF\Constraint\Type\IScalarModel;
-use LMWF\Constraint\Type\ListModel;
-use LMWF\Constraint\Type\StringModel;
-use LMWF\Validation\Violation\ConstraintViolationCode;
-use LMWF\Validation\Violation\TypeViolation;
-use LMWF\Validation\Violation\ValueViolation;
+use LMWF\Constraint\Struct\INotNullConstraint;
+use LMWF\Constraint\Struct\ArrayModel;
+use LMWF\Validation\Struct\IndividualViolation;
+use LMWF\Constraint\Struct\IModel;
+use LMWF\Constraint\Struct\BoolModel;
+use LMWF\Constraint\Struct\DataArrayModel;
+use LMWF\Constraint\Struct\DateTimeModel;
+use LMWF\Constraint\Struct\EntityListModel;
+use LMWF\Constraint\Struct\EntityModel;
+use LMWF\Constraint\Struct\ForeignEntityModel;
+use LMWF\Constraint\Struct\IntModel;
+use LMWF\Constraint\Struct\IScalarModel;
+use LMWF\Constraint\Struct\ListModel;
+use LMWF\Constraint\Struct\StringModel;
+use LMWF\Validation\Enum\ConstraintViolationCode;
+use LMWF\Validation\Struct\TypeViolation;
+use LMWF\Validation\Struct\ValueViolation;
 
 /**
  * Validator for app data.

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace LMWF\Database\Exceptions;
 
 use InvalidArgumentException;
-use LMWF\Constraint\Type\IModel;
+use LMWF\Constraint\Struct\IModel;
 
 class InvalidDbDataException extends InvalidArgumentException
 {

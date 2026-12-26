@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace LMWF\Validation;
 
 use DomainException;
-use LMWF\Constraint\Type\ArrayModel;
-use LMWF\Constraint\Type\BoolModel;
-use LMWF\Constraint\Type\DataArrayModel;
-use LMWF\Constraint\Type\DateTimeModel;
-use LMWF\Constraint\Type\EntityListModel;
-use LMWF\Constraint\Type\EntityModel;
-use LMWF\Constraint\Type\ForeignEntityModel;
-use LMWF\Constraint\Type\IModel;
-use LMWF\Constraint\Type\IntModel;
-use LMWF\Constraint\Type\ListModel;
-use LMWF\Constraint\Type\StringEnumModel;
-use LMWF\Constraint\Type\StringModel;
+use LMWF\Constraint\Struct\ArrayModel;
+use LMWF\Constraint\Struct\BoolModel;
+use LMWF\Constraint\Struct\DataArrayModel;
+use LMWF\Constraint\Struct\DateTimeModel;
+use LMWF\Constraint\Struct\EntityListModel;
+use LMWF\Constraint\Struct\EntityModel;
+use LMWF\Constraint\Struct\ForeignEntityModel;
+use LMWF\Constraint\Struct\IModel;
+use LMWF\Constraint\Struct\IntModel;
+use LMWF\Constraint\Struct\ListModel;
+use LMWF\Constraint\Struct\StringEnumModel;
+use LMWF\Constraint\Struct\StringModel;
 
 final class ValidatorFactory
 {
@@ -27,7 +27,7 @@ final class ValidatorFactory
         } elseif ($model instanceof EntityModel) {
             return new ArrayValidator($model);
         } elseif ($model instanceof ForeignEntityModel) {
-            return new ArrayValidator($model->getEntityModel());
+            return new ArrayValidator($model->entityModel);
         } elseif ($model instanceof BoolModel) {
             return new BoolValidator($model);
         } elseif ($model instanceof DateTimeModel) {

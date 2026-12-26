@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\Forms;
 
-use LMWF\Constraint\Type\StringEnumModel;
-use LMWF\Form\DataStructures\NonExistingEnumCase;
+use LMWF\Constraint\Struct\StringEnumModel;
+use LMWF\Form\Struct\NonExistingEnumCase;
 use LMWF\Form\FormFactory;
 use LMWF\Form\Transformer\StringEnumTransformer;
 use LMWF\Tests\Mocks\StringEnum;

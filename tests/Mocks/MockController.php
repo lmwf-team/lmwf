@@ -6,7 +6,7 @@ namespace LMWF\Tests\Mocks;
 
 use GuzzleHttp\Psr7\Response;
 use LMWF\Http\Controller\IRoutedController;
-use LMWF\Http\Routing\Route;
+use LMWF\Http\Struct\Route;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use SebastianBergmann\CodeCoverage\MethodNotImplementedException;

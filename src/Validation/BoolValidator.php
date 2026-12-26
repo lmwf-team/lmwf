@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace LMWF\Validation;
 
-use LMWF\Constraint\Type\BoolModel;
-use LMWF\Validation\Violation\TypeViolation;
+use LMWF\Constraint\Struct\BoolModel;
+use LMWF\Validation\Struct\TypeViolation;
 
 final readonly class BoolValidator extends AbstractTypeValidator
 {
     public function __construct(
         private BoolModel $model,
     ) {
-        parent::__construct($model->getNotNullConstraint());
+        parent::__construct($model->notNullConstraint);
     }
 
     #[\Override]

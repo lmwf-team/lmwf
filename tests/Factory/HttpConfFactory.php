@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\Factory;
 
-use LMWF\Http\DataStructures\ErrorControllerConf;
-use LMWF\Http\DataStructures\HttpConf;
+use LMWF\Http\Struct\ErrorControllerConf;
+use LMWF\Http\Struct\HttpConf;
 use LMWF\Tests\Example\RoleProvider;
 use LMWF\Tests\Mocks\RandomErrorController;
 

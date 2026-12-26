@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace LMWF\Tests\Factory;
 
 use LMWF\Http\Controller\IRoutedController;
-use LMWF\Http\DataStructures\PageConf;
+use LMWF\Http\Struct\PageConf;
 use LMWF\Tests\Mocks\UnderscoreController;
 
 /**

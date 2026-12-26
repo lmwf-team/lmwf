@@ -9,17 +9,19 @@ use DomainException;
 use InvalidArgumentException;
 use LMWF\DataStructures\Slug;
 use LMWF\ErrorHandling\Log;
-use LMWF\Constraint\Type\ArrayModel;
-use LMWF\Constraint\Type\BoolModel;
-use LMWF\Constraint\Type\DateTimeModel;
-use LMWF\Constraint\Type\ILengthModel;
-use LMWF\Constraint\Type\IntModel;
-use LMWF\Constraint\Type\IScalarModel;
-use LMWF\Constraint\Type\StringEnumModel;
-use LMWF\Constraint\Type\StringModel;
-use LMWF\ErrorHandling\ExceptionCode;
+use LMWF\Constraint\Struct\ArrayModel;
+use LMWF\Constraint\Struct\BoolModel;
+use LMWF\Constraint\Struct\DateTimeModel;
+use LMWF\Constraint\Struct\ILengthModel;
+use LMWF\Constraint\Struct\IntModel;
+use LMWF\Constraint\Struct\IScalarModel;
+use LMWF\Constraint\Struct\StringEnumModel;
+use LMWF\Constraint\Struct\StringModel;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use LMWF\Form\Defaults\IDefaultCallable;
 use LMWF\Form\Defaults\SlugDefaultCallable;
+use LMWF\Form\Struct\FormFieldConf;
+use LMWF\Form\Enum\FormFieldType;
 use UnexpectedValueException;
 
 /**
@@ -55,7 +57,7 @@ final readonly class FormConfFactory
     {
         $formConf = [];
         $processedFieldIds = [];
-        $properties = $model->getProperties();
+        $properties = $model->properties;
         foreach ($formConfParams as $fieldId => $fieldConfParams) {
             $processedFieldIds[] = $fieldId;
             if (key_exists(self::IGNORE_KN, $fieldConfParams) && true === $fieldConfParams[self::IGNORE_KN]) {
@@ -89,13 +91,13 @@ final readonly class FormConfFactory
             (
                 key_exists(self::REQUIRED_KN, $fieldConfParams) ?
                     $fieldConfParams[self::REQUIRED_KN] :
-                    (null === $model ? true : !$model->isNullable())
+                    (null === $model ? true : !$model->isNullable)
             ) :
             false;
 
         $rangeConstraint = null;
-        if ($model instanceof ILengthModel and null !== $model->getRangeConstraint()) {
-            $rangeConstraint = $model->getRangeConstraint();
+        if ($model instanceof ILengthModel and null !== $model->rangeConstraint) {
+            $rangeConstraint = $model->rangeConstraint;
         }
 
         $type = $this->getType($fieldConfParams, $model);
@@ -144,7 +146,7 @@ final readonly class FormConfFactory
             return FormFieldType::Date;
         } elseif ($model instanceof IntModel) {
             return FormFieldType::Int;
-        } elseif ($model instanceof StringModel and null !== $model->getUploadedImageConstraint()) {
+        } elseif ($model instanceof StringModel and null !== $model->uploadedImageConstraint) {
             return FormFieldType::Img;
         } elseif ($model instanceof StringModel) {
             return FormFieldType::Text;

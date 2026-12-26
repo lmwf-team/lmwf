@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace LMWF\Validation;
 
-use LMWF\Validation\Violation\IndividualViolation;
-use LMWF\Constraint\Value\IRangeConstraint;
+use LMWF\Validation\Struct\IndividualViolation;
+use LMWF\Constraint\Struct\IRangeConstraint;
 
 final class RangeValidator
 {
@@ -20,10 +20,10 @@ final class RangeValidator
     public function validateInt(int $value): array
     {
         $violations = [];
-        if (null !== $this->constraint->getUpperLimit() && $value > $this->constraint->getUpperLimit()) {
+        if (null !== $this->constraint->upperLimit && $value > $this->constraint->upperLimit) {
             $violations[] =  new IndividualViolation($this->constraint, "$value is higher than set maximum.");
         }
-        if (null !== $this->constraint->getLowerLimit() && $value < $this->constraint->getLowerLimit()) {
+        if (null !== $this->constraint->lowerLimit && $value < $this->constraint->lowerLimit) {
             $violations[] =  new IndividualViolation($this->constraint, "$value is lower than set minimum.");
         }
         return $violations;
@@ -35,10 +35,10 @@ final class RangeValidator
     public function validateString(string $value): array
     {
         $violations = [];
-        if (null !== $this->constraint->getUpperLimit() && mb_strlen($value) > $this->constraint->getUpperLimit()) {
+        if (null !== $this->constraint->upperLimit && mb_strlen($value) > $this->constraint->upperLimit) {
             $violations[] =  new IndividualViolation($this->constraint, "$value is higher than set maximum.");
         }
-        if (null !== $this->constraint->getLowerLimit() && mb_strlen($value) < $this->constraint->getLowerLimit()) {
+        if (null !== $this->constraint->lowerLimit && mb_strlen($value) < $this->constraint->lowerLimit) {
             $violations[] =  new IndividualViolation($this->constraint, "$value is lower than set minimum.");
         }
         return $violations;

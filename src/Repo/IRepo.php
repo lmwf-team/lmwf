@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace LMWF\Repo;
 
-use LMWF\Constraint\Type\EntityModel;
+use LMWF\Constraint\Struct\EntityModel;
 use LMWF\DataStructures\AppObject;
 
 /**

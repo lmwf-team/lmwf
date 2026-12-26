@@ -6,18 +6,18 @@ namespace LMWF\Tests\Validation;
 
 use DomainException;
 use InvalidArgumentException;
-use LMWF\Constraint\Value\RangeConstraint;
-use LMWF\Constraint\Type\AbstractModel;
-use LMWF\Constraint\Type\BoolModel;
-use LMWF\Constraint\Type\DateTimeModel;
-use LMWF\Constraint\Type\EntityListModel;
-use LMWF\Constraint\Type\EntityModel;
-use LMWF\Constraint\Type\ForeignEntityModel;
-use LMWF\Constraint\Type\IModel;
-use LMWF\Constraint\Type\IntModel;
-use LMWF\Constraint\Type\ListModel;
-use LMWF\Constraint\Type\StringEnumModel;
-use LMWF\Constraint\Type\StringModel;
+use LMWF\Constraint\Struct\RangeConstraint;
+use LMWF\Constraint\Struct\AbstractModel;
+use LMWF\Constraint\Struct\BoolModel;
+use LMWF\Constraint\Struct\DateTimeModel;
+use LMWF\Constraint\Struct\EntityListModel;
+use LMWF\Constraint\Struct\EntityModel;
+use LMWF\Constraint\Struct\ForeignEntityModel;
+use LMWF\Constraint\Struct\IModel;
+use LMWF\Constraint\Struct\IntModel;
+use LMWF\Constraint\Struct\ListModel;
+use LMWF\Constraint\Struct\StringEnumModel;
+use LMWF\Constraint\Struct\StringModel;
 use LMWF\Tests\Mocks\StringEnum;
 use LMWF\Validation\AbstractTypeValidator;
 use LMWF\Validation\BoolValidator;
@@ -28,9 +28,9 @@ use LMWF\Validation\ListValidator;
 use LMWF\Validation\StringValidator;
 use LMWF\Validation\Validator;
 use LMWF\Validation\ValidatorFactory;
-use LMWF\Validation\Violation\DictValueViolation;
-use LMWF\Validation\Violation\TypeViolation;
-use LMWF\Validation\Violation\ValueViolation;
+use LMWF\Validation\Struct\DictValueViolation;
+use LMWF\Validation\Struct\TypeViolation;
+use LMWF\Validation\Struct\ValueViolation;
 use PHPUnit\Framework\TestCase;
 
 final class ValidatorTest extends TestCase
@@ -56,7 +56,7 @@ final class ValidatorTest extends TestCase
     public function testUnsupportedModel(): void
     {
         $this->expectException(DomainException::class);
-        new ValidatorFactory()->create(new class () extends AbstractModel {
+        new ValidatorFactory()->create(new readonly class () extends AbstractModel {
         });
     }
 

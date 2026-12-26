@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace LMWF\DataStructures;
 
 use InvalidArgumentException;
-use LMWF\ErrorHandling\ExceptionCode;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use LMWF\Http\Controller\IRoutedController;
 
 /**

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace LMWF\Constraint\Factory;
 
-use LMWF\Constraint\Value\IUploadedImageConstraint;
-use LMWF\Constraint\Value\UploadedImageConstraint;
-use LMWF\Constraint\Type\StringModel;
+use LMWF\Constraint\Struct\IUploadedImageConstraint;
+use LMWF\Constraint\Struct\UploadedImageConstraint;
+use LMWF\Constraint\Struct\StringModel;
 
 final class UploadedImageModelFactory
 {

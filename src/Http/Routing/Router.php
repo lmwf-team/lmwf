@@ -6,13 +6,14 @@ namespace LMWF\Http\Routing;
 
 use DomainException;
 use InvalidArgumentException;
-use LMWF\ErrorHandling\ExceptionCode;
-use LMWF\Http\DataStructures\RootRouteDef;
-use LMWF\Http\DataStructures\RouteDef;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
+use LMWF\Http\Struct\RootRouteDef;
+use LMWF\Http\Struct\Route;
+use LMWF\Http\Struct\RouteDef;
 use LMWF\ErrorHandling\Log;
-use LMWF\Http\Controller\Issue\RouteNotFoundIssue;
-use LMWF\Http\Controller\Issue\RoutingParamIssue;
-use LMWF\Http\Controller\Issue\RoutingParamIssueCode;
+use LMWF\Http\Struct\RouteNotFoundIssue;
+use LMWF\Http\Struct\RoutingParamIssue;
+use LMWF\Http\Enum\RoutingParamIssueCode;
 
 final readonly class Router
 {
