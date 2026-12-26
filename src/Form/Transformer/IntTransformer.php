@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace LMWF\Form\Transformer;
 
-use LMWF\Form\Exceptions\MissingInputException;
-
 final class IntTransformer extends AbstractStringTransformer implements IFormTransformer
 {
     #[\Override]

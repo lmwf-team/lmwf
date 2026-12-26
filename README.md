@@ -66,7 +66,7 @@ If you want to run the library outside an existing web app (i.e. use this repo d
 ```
 # from the repository's root directory
 docker compose up -d
-./docker/composer.bash install
+./docker/composer.sh install
 ./docker/all.bash
 ```
 
@@ -102,7 +102,8 @@ This section presents in more details the main goals of the project.
 - Prefer immutable classes, make classes readonly. Checked by @todo.
 - Use `declare(strict_types=1)` at the top of every PHP file. Checked by ergebnis's "declareStrictTypes".
 - Adhere to PSR-12 coding standard. Checked by phpcs (`dev/psr12.sh`).
-- Follow the PSR-4 organisation. @todo PHP-CS-Fixer
+- Remove unused imports (`use`). Checked by phpcs with a sniff from slevomat/coding-standard (`dev/psr12.sh`), and fixed by `dev/fixstyle.sh`.
+- Follow the PSR-4 organisation.
 - Use return types rather than exceptions for anything that is not a developer's mistake (see core value #8). Checked by @todo.
 - Follow the dependency injection model: a class receives the services and the settings it needs through its constructor, and must not use global or static state. It must not fetch them from the container either, except to instantiate the classes named in the configuration (controllers, repositories, role provider). The only exception is `Log`, which is static and initialized by `Kernel`: it can be needed anywhere and never changes a result, so injecting it would only make constructors longer. Checked by @todo.
 - Store data in structs: final readonly classes with public properties, which check their values in their constructor and do not depend on any service. Those shared by several modules are in the `DataStructures` module.

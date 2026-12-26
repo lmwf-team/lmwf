@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace LMWF\Form\Transformer;
 
 use DateTimeImmutable;
-use LMWF\Form\Exceptions\MissingInputException;
 
 final class DateTimeTransformer extends AbstractStringTransformer implements IFormTransformer
 {

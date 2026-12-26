@@ -7,7 +7,6 @@ namespace LMWF\DataStructures\Factory;
 use LMWF\DataStructures\AppList;
 use LMWF\DataStructures\AppPosIntArray;
 use LMWF\DataStructures\AppObject;
-use LMWF\DataStructures\ImmutableArray;
 
 final class CollectionFactory
 {

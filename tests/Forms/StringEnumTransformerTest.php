@@ -6,7 +6,6 @@ namespace LMWF\Tests\Forms;
 
 use LMWF\Constraint\Struct\StringEnumModel;
 use LMWF\Form\Struct\NonExistingEnumCase;
-use LMWF\Form\FormFactory;
 use LMWF\Form\Transformer\StringEnumTransformer;
 use LMWF\Tests\Mocks\StringEnum;
 use Override;

@@ -7,7 +7,6 @@ namespace LMWF\Constraint\Struct;
 use BackedEnum;
 use InvalidArgumentException;
 use LMWF\ErrorHandling\Enum\ExceptionCode;
-use Override;
 
 final readonly class StringEnumModel extends AbstractModel implements IScalarModel
 {

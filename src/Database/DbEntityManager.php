@@ -23,7 +23,6 @@ use LMWF\Constraint\Struct\EntityListModel;
 use LMWF\Constraint\Struct\ListModel;
 use LMWF\Constraint\Struct\StringEnumModel;
 use LMWF\Constraint\Struct\StringModel;
-use LMWF\Constraint\Struct\EnumConstraint;
 use UnexpectedValueException;
 
 /**

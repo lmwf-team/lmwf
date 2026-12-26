@@ -6,7 +6,6 @@ namespace LMWF\DataStructures;
 
 use InvalidArgumentException;
 use LMWF\ErrorHandling\Enum\ExceptionCode;
-use LMWF\Http\Controller\IRoutedController;
 
 /**
  * @todo Should go in Http namespace?

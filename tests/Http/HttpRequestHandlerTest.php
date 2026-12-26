@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\Http;
 
-use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\ServerRequest;
 use LMWF\Http\Struct\ErrorControllerConf;
 use LMWF\Http\Struct\HttpConf;
-use LMWF\Http\Controller\IController;
-use LMWF\Http\Controller\IRoutedController;
 use LMWF\Http\Struct\EntTitle;
 use LMWF\Http\Security\CspNonce;
 use LMWF\Http\HttpRequestHandler;
-use LMWF\Http\Struct\Route;
 use LMWF\Http\Struct\RouteDef;
 use LMWF\Http\Struct\PageConf;
 use LMWF\Http\Struct\RootRouteDef;
@@ -22,20 +18,15 @@ use LMWF\Session\Struct\SessionConf;
 use LMWF\Session\SessionManager;
 use LMWF\Tests\Example\Role;
 use LMWF\Tests\Example\RoleProvider;
-use LMWF\Tests\Factory\PageParamFactory;
 use LMWF\Tests\Mocks\Controller1;
 use LMWF\Tests\Mocks\Controller2;
 use LMWF\Tests\Mocks\MethodNotSupportedController;
 use LMWF\Tests\Mocks\NotAuthenticatedController;
 use LMWF\Tests\Mocks\NotFoundController;
-use LMWF\Tests\Mocks\OkController;
-use LMWF\Tests\Mocks\PathController;
 use LMWF\Tests\Mocks\ServerErrorController;
 use LMWF\Tests\Mocks\UserRepo;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 final class HttpRequestHandlerTest extends TestCase
 {

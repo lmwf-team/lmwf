@@ -9,7 +9,6 @@ use LMWF\Http\Controller\IRoutedController;
 use LMWF\Http\Struct\Route;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use SebastianBergmann\CodeCoverage\MethodNotImplementedException;
 
 abstract class MockController implements IRoutedController
 {

@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace LMWF\Form\Transformer;
 
 use LMWF\DataStructures\Filename;
-use LMWF\DataStructures\Slug;
 use LMWF\ErrorHandling\Log;
-use LMWF\Constraint\Struct\IUploadedImageConstraint;
 use LMWF\DataStructures\ImgFormat;
 use LMWF\File\FileService;
-use PHP_CodeSniffer\Files\File;
 use Psr\Http\Message\UploadedFileInterface;
 use UnexpectedValueException;
 

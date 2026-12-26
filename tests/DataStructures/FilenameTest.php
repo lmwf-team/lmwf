@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+namespace LMWF\Tests\DataStructures;
+
+use InvalidArgumentException;
 use LMWF\DataStructures\Filename;
 use PHPUnit\Framework\TestCase;
 

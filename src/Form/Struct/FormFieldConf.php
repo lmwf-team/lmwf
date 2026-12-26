@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace LMWF\Form\Struct;
 
 use LMWF\Constraint\Struct\IRangeConstraint;
-use LMWF\Constraint\Struct\IScalarModel;
 use LMWF\Constraint\Struct\StringEnumModel;
 use LMWF\Form\Enum\FormFieldType;
 use Traversable;

@@ -6,7 +6,6 @@ namespace LMWF\Tests\Database;
 
 use DateTimeImmutable;
 use LMWF\Database\DbEntityManager;
-use LMWF\Database\Exceptions\InvalidDbDataException;
 use LMWF\Database\Exceptions\NullDbDataNotAllowedException;
 use LMWF\DataStructures\Factory\CollectionFactory;
 use LMWF\Constraint\Struct\BoolModel;
@@ -19,7 +18,6 @@ use LMWF\Constraint\Struct\ListModel;
 use LMWF\Constraint\Struct\StringEnumModel;
 use LMWF\Constraint\Struct\StringModel;
 use LMWF\Constraint\Struct\EnumConstraint;
-use LMWF\Constraint\Struct\StringEnumConstraint;
 use LMWF\Tests\Mocks\StringEnum;
 use PHPUnit\Framework\TestCase;
 use TypeError;

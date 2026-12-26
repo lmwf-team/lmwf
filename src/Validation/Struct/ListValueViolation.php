@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace LMWF\Validation\Struct;
 
-use LMWF\Constraint\Struct\ArrayModel;
 use LMWF\Constraint\Struct\EntityListModel;
 use LMWF\Constraint\Struct\ListModel;
 use LMWF\Validation\Enum\ConstraintViolationCode;

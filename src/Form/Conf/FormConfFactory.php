@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace LMWF\Form\Conf;
 
-use Closure;
-use DomainException;
 use InvalidArgumentException;
-use LMWF\DataStructures\Slug;
-use LMWF\ErrorHandling\Log;
 use LMWF\Constraint\Struct\ArrayModel;
 use LMWF\Constraint\Struct\BoolModel;
 use LMWF\Constraint\Struct\DateTimeModel;

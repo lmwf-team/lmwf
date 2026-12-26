@@ -5,11 +5,6 @@ declare(strict_types=1);
 namespace LMWF\Validation;
 
 use LMWF\Constraint\Struct\StringEnumModel;
-use LMWF\Constraint\Struct\IEnumConstraint;
-use LMWF\Constraint\Struct\IRegexConstraint;
-use LMWF\Validation\Struct\IndividualViolation;
-use LMWF\Constraint\Struct\StringModel;
-use LMWF\Validation\Struct\ScalarValueViolation;
 use LMWF\Validation\Struct\TypeViolation;
 
 final readonly class StringEnumValidator extends AbstractTypeValidator

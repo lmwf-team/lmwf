@@ -7,7 +7,6 @@ namespace LMWF\Form\Transformer;
 use BackedEnum;
 use LMWF\Constraint\Struct\StringEnumModel;
 use LMWF\Form\Struct\NonExistingEnumCase;
-use Override;
 
 final class StringEnumTransformer extends AbstractStringTransformer implements IFormTransformer
 {

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace LMWF\Validation;
 
 use DomainException;
-use LMWF\Constraint\Struct\ArrayModel;
 use LMWF\Constraint\Struct\BoolModel;
 use LMWF\Constraint\Struct\DataArrayModel;
 use LMWF\Constraint\Struct\DateTimeModel;

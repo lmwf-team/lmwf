@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace LMWF\Form;
 
-use DomainException;
 use InvalidArgumentException;
 use LMWF\ErrorHandling\Enum\ExceptionCode;
 use LMWF\Form\Conf\FormConfFactory;
@@ -19,19 +18,9 @@ use LMWF\Form\Transformer\IFormTransformer;
 use LMWF\Form\Transformer\IntTransformer;
 use LMWF\Form\Transformer\StringTransformer;
 use LMWF\Constraint\Struct\ArrayModel;
-use LMWF\Constraint\Struct\BoolModel;
-use LMWF\Constraint\Struct\DateTimeModel;
-use LMWF\Constraint\Struct\EntityListModel;
-use LMWF\Constraint\Struct\ForeignEntityModel;
-use LMWF\Constraint\Struct\IModel;
-use LMWF\Constraint\Struct\IntModel;
-use LMWF\Constraint\Struct\ListModel;
-use LMWF\Constraint\Struct\StringModel;
 use LMWF\File\FileService;
 use LMWF\Form\Transformer\StringEnumTransformer;
 use LogicException;
-use StringBackedEnum;
-use UnexpectedValueException;
 
 /**
  * Creates transformers for converting data received from a form submission into
