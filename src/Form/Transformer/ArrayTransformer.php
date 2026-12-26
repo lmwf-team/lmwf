@@ -41,6 +41,12 @@ final class ArrayTransformer implements IFormTransformer
             throw new UnexpectedValueException("The form with name {$this->name} is expected to be an array, got {get_class($this->name)} instead.");
         }
 
+        // Must be done first, as transforming a field can have side effects, such as
+        // saving an uploaded image.
+        if (null !== $this->csrf) {
+            $this->csrf->transformSubmittedData($relevantParsedBody, $relevantUploadedFiles);
+        }
+
         $formData = [];
         $nullFieldNames = [];
         foreach ($this->fieldTransformers as $fieldName => $fieldTransformer) {
@@ -56,9 +62,6 @@ final class ArrayTransformer implements IFormTransformer
             if (key_exists($fieldName, $this->fieldDefaults)) {
                 $formData[$fieldName] = $this->fieldDefaults[$fieldName]->generateValue($formData);
             }
-        }
-        if (null !== $this->csrf) {
-            $this->csrf->transformSubmittedData($relevantParsedBody, $relevantUploadedFiles);
         }
         return $formData;
     }
