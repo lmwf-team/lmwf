@@ -4,6 +4,7 @@ includes:
     - ../../vendor/spaze/phpstan-disallowed-calls/extension.neon
 rules:
     - LMWF\Tests\PHPStan\EnumRule
+    - LMWF\Tests\PHPStan\SrcFileRule
     - LMWF\Tests\PHPStan\StructRule
 parameters:
     level: 10

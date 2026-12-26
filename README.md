@@ -47,6 +47,17 @@ LMWF is composed of multiple modules. The following image is an overview of its 
 
  - Deactivate `display_errors` and `display_warnings` in PHP settings. LMWF does not take care of that for you.
 
+### Working on the library
+
+If you want to run the library outside an existing web app (i.e. use this repo directly), you can use Docker.
+
+```
+# from the repository's root directory
+docker compose up -d
+./docker/composer.sh install
+./docker/all.bash
+```
+
 ## Project Guide
 
 This section describes the project: its goals, its constraints (core values), and the way it implement these goals and constraints (guidelines).
@@ -59,16 +70,6 @@ This section describes the project: its goals, its constraints (core values), an
 | Developer | A person working on the web application's code. |
 | Simple Web Application | A server-rendered, database-backed PHP website. |
 
-### Working on the library
-
-If you want to run the library outside an existing web app (i.e. use this repo directly), you can use Docker.
-
-```
-# from the repository's root directory
-docker compose up -d
-./docker/composer.sh install
-./docker/all.bash
-```
 
 ### Core Values
 
@@ -103,7 +104,8 @@ This section presents in more details the main goals of the project.
 - Use `declare(strict_types=1)` at the top of every PHP file. Checked by ergebnis's "declareStrictTypes".
 - Adhere to PSR-12 coding standard. Checked by phpcs (`dev/psr12.sh`).
 - Remove unused imports (`use`). Checked by phpcs with a sniff from slevomat/coding-standard (`dev/psr12.sh`), and fixed by `dev/fixstyle.sh`.
-- Follow the PSR-4 organisation.
+- Follow the PSR-4 organisation. Checked by phpcs with a sniff from slevomat/coding-standard (`dev/psr12.sh`).
+- `src/` must only contain PHP files, each with one class, interface or enum and nothing else. Checked by `SrcFileRule` (`tests/PHPStan`), and by `dev/psr12.sh` for the files that are not PHP files.
 - Use return types rather than exceptions for anything that is not a developer's mistake (see core value #8). Checked by @todo.
 - Follow the dependency injection model: a class receives the services and the settings it needs through its constructor, and must not use global or static state. It must not fetch them from the container either, except to instantiate the classes named in the configuration (controllers, repositories, role provider). The only exception is `Log`, which is static and initialized by `Kernel`: it can be needed anywhere and never changes a result, so injecting it would only make constructors longer. Checked by @todo.
 - Store data in structs: final readonly classes with public properties, which check their values in their constructor and do not depend on any service. Those shared by several modules are in the `DataStructures` module.

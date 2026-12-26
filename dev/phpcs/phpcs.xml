@@ -9,4 +9,14 @@
             <property name="searchAnnotations" value="true"/>
         </properties>
     </rule>
+    <!-- PSR-4: the name and namespace of a class match its path. -->
+    <rule ref="SlevomatCodingStandard.Files.TypeNameMatchesFileName">
+        <properties>
+            <property name="rootNamespaces" type="array">
+                <element key="src" value="LMWF"/>
+                <element key="tests" value="LMWF\Tests"/>
+            </property>
+        </properties>
+        <exclude-pattern>*/tests/PHPStan/Fixture/*</exclude-pattern>
+    </rule>
 </ruleset>
