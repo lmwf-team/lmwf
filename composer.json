@@ -15,7 +15,11 @@
     "type": "library",
     "autoload": {
         "psr-4": {
-            "LMWF\\": "src/",
+            "LMWF\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
             "LMWF\\Tests\\": "tests/"
         }
     },
@@ -31,6 +35,7 @@
     ],
     "license": "MIT",
     "require": {
+        "ext-mbstring": "*",
         "guzzlehttp/psr7": "^3.7",
         "php": ">=8.5",
         "php-di/php-di": "^7.1",
@@ -48,5 +53,11 @@
         "phpstan/phpstan-strict-rules": "^2.0",
         "deptrac/deptrac": "^4.7",
         "slevomat/coding-standard": "^8.32"
+    },
+    "suggest": {
+        "ext-fileinfo": "Required by the File module, to list uploaded images.",
+        "ext-gd": "Required to handle uploaded images and create thumbnails (with WebP support).",
+        "ext-pdo": "Required by the Database module.",
+        "ext-pdo_mysql": "Required by the Database module, to connect to MySQL or MariaDB."
     }
 }
