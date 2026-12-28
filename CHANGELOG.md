@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
-## 4.0.0 - Unreleased
+## 4.0.0 - 2026-12-28
 
 This version contains many breaking changes: see [Upgrading from 3.x to 4.0](#upgrading-from-3x-to-40).
 
