@@ -7,8 +7,10 @@ namespace LMWF\Tests\Validation;
 use DomainException;
 use LMWF\Constraint\Struct\AbstractModel;
 use LMWF\Constraint\Struct\BoolModel;
+use LMWF\Constraint\Struct\DataArrayModel;
 use LMWF\Constraint\Struct\DateTimeModel;
 use LMWF\Constraint\Struct\EntityModel;
+use LMWF\Constraint\Struct\EnumConstraint;
 use LMWF\Constraint\Struct\ForeignEntityModel;
 use LMWF\Constraint\Struct\IntModel;
 use LMWF\Constraint\Struct\ListModel;
@@ -23,6 +25,7 @@ use LMWF\Validation\ListValidator;
 use LMWF\Validation\StringValidator;
 use LMWF\Validation\ValidatorFactory;
 use LMWF\Validation\Struct\DictValueViolation;
+use LMWF\Validation\Struct\ScalarValueViolation;
 use LMWF\Validation\Struct\TypeViolation;
 use LMWF\Validation\Struct\ValueViolation;
 use PHPUnit\Framework\TestCase;
@@ -102,5 +105,37 @@ final class ValidatorTest extends TestCase
         self::assertInstanceOf(DictValueViolation::class, new ArrayValidator($model)->validate($entity));
         $entity['sub_entity_id'] = 'hi';
         self::assertNull((new ArrayValidator($model))->validate($entity));
+    }
+
+    public function testStringValidatorReturnsAllViolations(): void
+    {
+        $violation = new StringValidator(
+            new StringModel(upperLimit: 2, regex: '^[0-9]+$', enumConstraint: new EnumConstraint(StringEnum::cases())),
+        )->validate('Hello');
+
+        self::assertCount(3, $violation instanceof ScalarValueViolation ? $violation->violations : []);
+    }
+
+    public function testNullArray(): void
+    {
+        $properties = ['id' => new StringModel()];
+
+        self::assertInstanceOf(TypeViolation::class, new ArrayValidator(new DataArrayModel($properties))->validate(null));
+        self::assertNull(new ArrayValidator(new DataArrayModel($properties, isNullable: true))->validate(null));
+    }
+
+    public function testNullForeignEntity(): void
+    {
+        $entityModel = new EntityModel('entity', ['id' => new StringModel()]);
+        $factory = new ValidatorFactory();
+
+        self::assertInstanceOf(
+            TypeViolation::class,
+            $factory->create(new ForeignEntityModel($entityModel, 'id', 'parent_id'))->validate(null),
+        );
+        $nullable = new ForeignEntityModel($entityModel, 'id', 'parent_id', isNullable: true);
+        self::assertNull($factory->create($nullable)->validate(null));
+        self::assertNull($factory->create($nullable)->validate(['id' => 'a']));
+        self::assertNotNull($factory->create($nullable)->validate([]));
     }
 }

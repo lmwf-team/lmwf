@@ -16,6 +16,14 @@ final readonly class Filename implements Stringable
     const string ALLOWED_SEPS = '-';
     const string ALLOWED_LETTERS = 'abcdefghijklmnopqrstuvwxyz0123456789';
 
+    /**
+     * Leaves room for a suffix and the extension, as most file systems limit
+     * filenames to 255 bytes.
+     */
+    const int CLIENT_BASENAME_MAX_LENGTH = 200;
+
+    const string CLIENT_BASENAME_DEFAULT = 'untitled';
+
     public function __construct(
         public string $basename,
         public string $ext,
@@ -32,6 +40,22 @@ final readonly class Filename implements Stringable
     public function __toString(): string
     {
         return $this->getFilename();
+    }
+
+    /**
+     * Create a valid filename from the one given by a user, which can be
+     * anything. Its extension is ignored, as it cannot be trusted.
+     */
+    public static function fromClientFilename(string $clientFilename, string $ext): self
+    {
+        $dotPos = strrpos($clientFilename, '.');
+        $clientBasename = false === $dotPos ? $clientFilename : substr($clientFilename, 0, $dotPos);
+        $basename = trim(
+            substr(Slug::transform(str_replace('.', '-', $clientBasename)), 0, self::CLIENT_BASENAME_MAX_LENGTH),
+            self::ALLOWED_SEPS,
+        );
+
+        return new self('' === $basename ? self::CLIENT_BASENAME_DEFAULT : $basename, $ext);
     }
 
     public static function fromString(string $filename, bool $transform = false): self

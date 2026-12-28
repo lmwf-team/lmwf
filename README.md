@@ -5,7 +5,7 @@
 
 # LMWF
 
-**[Documentation](https://lmwf-team.github.io/lmwf/phpdoc/)**
+**[Documentation](https://lmwf-team.github.io/lmwf/phpdoc/)** · **[Changelog and upgrade guide](CHANGELOG.md)**
 
 Lightweight web framework that doesn’t require tons of dependencies and keeps you in control.
 
@@ -13,19 +13,15 @@ Lightweight web framework that doesn’t require tons of dependencies and keeps 
 <img width="256px" height="auto" src="./logo.png">
 </p>
 
-## Description of the library
-
 The goal of the LMWF project is to provide a library that makes it straightforward to create robust, maintainable, secure, performant web applications with only a recent version of PHP, a minimal number of extensions and Composer dependencies, and with a code that can be read and understood by humans (reducing the need for automated code generation and complex CLI tools). It attempts to avoid some of the pitfalls other more popular and powerful web framework possess, including: being too complex with a codebase too important, modifying known tools in obscure ways (e.g. adding scripts to Composer to modify its behavior) requiring too many dependencies and PHP extensions (Doctrine...).
 
 Its goal is not to provide an ORM or a query builder.
 
 Support for a custom templating engine is planned.
 
-
-LMWF is composed of multiple modules. The following image is an overview of its modules. As it is dynamically generated, it is guaranteed to be up-to-date.
+The following image is an overview of its modules. As it is dynamically generated, it is guaranteed to be up-to-date.
 
 ![Modules of LMWF](https://lmwf-team.github.io/lmwf/diagram.png)
-
 
 | Module | Description |
 | --- | --- |
@@ -57,21 +53,65 @@ docker compose up -d
 ./docker/composer.sh install
 ./docker/all.bash
 ```
+## Description of the library
 
-## Project Guide
-
-This section describes the project: its goals, its constraints (core values), and the way it implement these goals and constraints (guidelines).
+Each version of the library is a folder.
 
 ### Glossary
 
 | Term | Definition |
 | ---- | ---------- |
+| Library | Each version of the library is a folder. By "library", we usually mean a specific version of the library, usually the latest. |
 | User | The user of the web application. |
 | Developer | A person working on the web application's code. |
 | Simple Web Application | A server-rendered, database-backed PHP website. |
 
+### Folder hierarchy
 
-### Core Values
+The library contains several folders:
+
+- `dev/`: development and code validation tools, meaning the scripts that run them and their configuration. This folder contains the scripts that check the folder against the library's rules. They must not depend on Docker, as they are also used by the CI and the Git hooks.
+- `src/`: the library's core code. This code implements the functional requirements of the library.
+- `tests/`: its tests.
+- `docker/`: anything specific to Docker, including helper scripts. The only exception is `compose.yaml`, which stays at the root of the library. When a script exists in `dev/`, its Docker helper must only call it, so that each command is defined once.
+
+### The `dev/` folder
+
+This folder contains scripts that checks the library against most of its rules. The goal is to check against as many rules as possible. For instance, `psr12.sh` checks that all the PHP code follows the PSR-12 style, `stan.sh` checks the code against PHP Stan strict settings, for the use of strict types, etc.
+
+### Core code
+
+The `src/` folder only contains PHP files organized into folders. Each folder correspond to a namespace and each PHP file defines a PHP class, interface, or enum, and nothing else. Checked by 
+`SrcFileRule.php`.
+
+#### Modules
+
+- The namespace corresponding to `src/` is `LMWF`.
+- LMWF is composed of multiple modules, meaning namespaces directly under `LMWF`, except for `Kernel` and `KernelConf` (for now). The dependencies between modules must not be cyclic, and are defined in `deptrac.yml`. Checked by deptrac.
+- A module is meant to correspond to a feature or group of features available to the developer that makes sense in itself and not only in the context of another module.
+- A module defines its own settings in a class (e.g. `FileConf`), received through constructors. It must never depend on the app's global configuration.
+- Each module's structs (final, readonly class with only public properties) must go in its `Struct` sub-namespace, and each module's enums must go in its 'Enum' sub-namespace. Checked by `StructRule` and `EnumRule` (`tests/PHPStan`): anything in these sub-namespaces must be a struct (or an interface or abstract class for structs) or an enum, respectively.
+
+#### PHP Code
+
+- Classes must be final, or abstract if they are meant to be extended. Checked by ergebnis/phpstan-rules's "final"; exceptions are listed in `dev/phpstan/phpstan.neon`.
+- Prefer immutable classes, make classes readonly. Checked by @todo.
+- Use `declare(strict_types=1)` at the top of every PHP file. Checked by ergebnis's "declareStrictTypes".
+- Adhere to PSR-12 coding standard. Checked by phpcs (`dev/psr12.sh`).
+- Remove unused imports (`use`). Checked by phpcs with a sniff from slevomat/coding-standard (`dev/psr12.sh`), and fixed by `dev/fixstyle.sh`.
+- Follow the PSR-4 organisation. Checked by phpcs with a sniff from slevomat/coding-standard (`dev/psr12.sh`).
+- `src/` must only contain PHP files, each with one class, interface or enum and nothing else. Checked by `SrcFileRule` (`tests/PHPStan`), and by `dev/psr12.sh` for the files that are not PHP files.
+- Use return types rather than exceptions for anything that is not a developer's mistake (see core value #8). Checked by @todo.
+- Follow the dependency injection model: a class receives the services and the settings it needs through its constructor, and must not use global or static state. It must not fetch them from the container either, except to instantiate the classes named in the configuration (controllers, repositories, role provider). The only exception is `Log`, which is static and initialized by `Kernel`: it can be needed anywhere and never changes a result, so injecting it would only make constructors longer. Checked by @todo.
+- Store data in structs: final readonly classes with public properties, which check their values in their constructor and do not depend on any service. Those shared by several modules are in the `DataStructures` module.
+- Runtime errors should be limited, attempt to have as much as possible validable statically.
+
+
+### Scripting
+
+1. Scripts written in bash must use `set -euo pipefail` and use absolute paths when ambiguities are possible.
+
+## Core Values
 
 This section presents in more details the main goals of the project.
 
@@ -87,41 +127,3 @@ This section presents in more details the main goals of the project.
 7. Guidelines should be statically enforceable, to the extent it is possible.
 8. Exceptions are for the developer's mistakes, return values are for everything else. Anything that a user can cause (invalid form, wrong CSRF token, unknown page, file too big...) is an expected result: it must be part of the function's return type, so that PHPStan reports the cases that the developer forgot to handle. An exception means that the code, the configuration or the server has to be fixed.
 9. Performance: a request should only execute the code it needs. The code and the configuration of a website must be cacheable: they are written in plain PHP, which OPcache keeps in memory, and the dependency injection container is compiled in production. Data that is expensive to compute could also be cached with APCu, but it must remain optional, in line with value #1. Performance must not come at the expense of simplicity (value #2) or security (value #6).
-
-### Rules
-
-#### 1. Library File Hierarchy
-
-The library is organized as a folder with the following hierarchy:
-
-- `src/`: the library's core code.
-- `tests/`: its tests.
-- `dev/`: development and code validation tools, meaning the scripts that run them and their configuration. They must not depend on Docker, as they are also used by the CI and the Git hooks.
-- `docker/`: anything specific to Docker, including helper scripts. The only exception is `compose.yaml`, which stays at the root of the library. When a script exists in `dev/`, its Docker helper must only call it, so that each command is defined once.
-
-#### 2. PHP Code
-
-- The `src/` must only contain PHP classes, interfaces, and enums, organized into namespaces following the PSR-4 convention.
-- Classes must be final, or abstract if they are meant to be extended. Checked by ergebnis/phpstan-rules's "final"; exceptions are listed in `dev/phpstan/phpstan.neon`.
-- Prefer immutable classes, make classes readonly. Checked by @todo.
-- Use `declare(strict_types=1)` at the top of every PHP file. Checked by ergebnis's "declareStrictTypes".
-- Adhere to PSR-12 coding standard. Checked by phpcs (`dev/psr12.sh`).
-- Remove unused imports (`use`). Checked by phpcs with a sniff from slevomat/coding-standard (`dev/psr12.sh`), and fixed by `dev/fixstyle.sh`.
-- Follow the PSR-4 organisation. Checked by phpcs with a sniff from slevomat/coding-standard (`dev/psr12.sh`).
-- `src/` must only contain PHP files, each with one class, interface or enum and nothing else. Checked by `SrcFileRule` (`tests/PHPStan`), and by `dev/psr12.sh` for the files that are not PHP files.
-- Use return types rather than exceptions for anything that is not a developer's mistake (see core value #8). Checked by @todo.
-- Follow the dependency injection model: a class receives the services and the settings it needs through its constructor, and must not use global or static state. It must not fetch them from the container either, except to instantiate the classes named in the configuration (controllers, repositories, role provider). The only exception is `Log`, which is static and initialized by `Kernel`: it can be needed anywhere and never changes a result, so injecting it would only make constructors longer. Checked by @todo.
-- Store data in structs: final readonly classes with public properties, which check their values in their constructor and do not depend on any service. Those shared by several modules are in the `DataStructures` module.
-- Runtime errors should be limited, attempt to have as much as possible validable statically.
-
-### Module
-
-- The library's core code is divided into modules, one per folder in `src/` (except Kernel, whose classes are directly in `src/`). Dependencies between these modules are defined in `dev/deptrac/deptrac.yaml` and checked with deptrac (`dev/deptrac.sh`). This provides automatically generated documentation.
-- The library's core only consists of PHP classes. Every class must belong to a module, and modules must not depend on each other in a circular way. When adding a module, add it to both `dev/deptrac/deptrac.yaml` and the table below.
-- A module is meant to correspond to a feature or group of features available to the developer that makes sense in itself and not only in the context of another module.
-- A module defines its own settings in a class (e.g. `FileConf`), received through constructors. It must never depend on the app's global configuration.
-- Each module's structs (final, readonly class with only public properties) must go in its `Struct` sub-namespace, and each module's enums must go in its 'Enum' sub-namespace. Checked by `StructRule` and `EnumRule` (`tests/PHPStan`): anything in these sub-namespaces must be a struct (or an interface or abstract class for structs) or an enum, respectively.
-
-## Scripting
-
-1. Scripts written in bash must use `set -euo pipefail` and use absolute paths when ambiguities are possible.

@@ -80,10 +80,7 @@ final readonly class ImgFileTransformer implements IFormTransformer
     {
         switch ($uploadedFile->getError()) {
             case UPLOAD_ERR_OK:
-                $clientFilename = $uploadedFile->getClientFilename();
-                $destFilename = (null !== $clientFilename ?
-                    Filename::fromString($clientFilename, transform: true)->withExt('webp') :
-                    new Filename('untitled', 'webp'))
+                $destFilename = Filename::fromClientFilename($uploadedFile->getClientFilename() ?? '', ext: 'webp')
                     |> $this->fileService->getAvailableImgFilename(...)
                 ;
 

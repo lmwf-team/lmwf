@@ -56,4 +56,23 @@ final class FilenameTest extends TestCase
     {
         self::assertEquals('my-file.ext', new Filename('my-file', 'png')->withExt('ext'));
     }
+
+    public function testFromClientFilename(): void
+    {
+        foreach (
+            [
+                ['photo.jpg', 'photo.webp'],
+                ['my.photo.jpg', 'my-photo.webp'],
+                ['Été 2026.png', 'ete-2026.webp'],
+                ['photo', 'photo.webp'],
+                ['../../photo.php', 'photo.webp'],
+                ['.jpg', 'untitled.webp'],
+                ['???.jpg', 'untitled.webp'],
+                ['', 'untitled.webp'],
+                [str_repeat('a', 250) . '.jpg', str_repeat('a', Filename::CLIENT_BASENAME_MAX_LENGTH) . '.webp'],
+            ] as [$clientFilename, $expected]
+        ) {
+            self::assertSame($expected, Filename::fromClientFilename($clientFilename, 'webp')->getFilename());
+        }
+    }
 }

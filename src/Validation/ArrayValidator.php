@@ -12,8 +12,13 @@ use LMWF\Validation\Struct\ValueViolation;
 
 final readonly class ArrayValidator implements ITypeValidator
 {
+    /**
+     * @param bool $acceptsNull Whether to accept null even if the model does
+     * not, as a foreign entity can be nullable while its model cannot.
+     */
     public function __construct(
         private ArrayModel $model,
+        private bool $acceptsNull = false,
     ) {
     }
 
@@ -23,15 +28,18 @@ final readonly class ArrayValidator implements ITypeValidator
      * associated with a property and all of the keys, and that the values
      * associated with the key fit the corresponding property's model.
      *
-     * @return ($value is array ? null|DictValueViolation : TypeViolation)
+     * @return ($value is array ? null|DictValueViolation : null|TypeViolation)
      */
     #[\Override]
     public function validate(mixed $value): null|TypeViolation|DictValueViolation
     {
+        if (null === $value) {
+            $notNullConstraint = $this->model->notNullConstraint;
+            return null === $notNullConstraint || $this->acceptsNull ?
+                null :
+                new TypeViolation($notNullConstraint, 'Data is not allowed to be null.');
+        }
         if (!is_array($value)) {
-            if (null === $value && null !== $this->model->notNullConstraint) {
-                return new TypeViolation($this->model->notNullConstraint, 'Data is not allowed to be null.');
-            }
             return new TypeViolation($this->model);
         }
 

@@ -28,15 +28,15 @@ final readonly class StringValidator extends AbstractTypeValidator
         $violations = [];
 
         if (null !== $this->model->rangeConstraint) {
-            $violations += new RangeValidator($this->model->rangeConstraint)->validateString($value);
+            $violations = [...$violations, ...new RangeValidator($this->model->rangeConstraint)->validateString($value)];
         }
 
         if (null !== $this->model->regexConstraint) {
-            $violations += $this->isRegexValid($value, $this->model->regexConstraint);
+            $violations = [...$violations, ...$this->isRegexValid($value, $this->model->regexConstraint)];
         }
 
         if (null !== $this->model->enumConstraint) {
-            $violations += $this->validateEnum($value, $this->model->enumConstraint);
+            $violations = [...$violations, ...$this->validateEnum($value, $this->model->enumConstraint)];
         }
 
         if ([] === $violations) {
