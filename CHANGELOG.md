@@ -27,7 +27,7 @@ This version contains many breaking changes: see [Upgrading from 3.x to 4.0](#up
 
 ### Fixed
 
-- `ArrayValidator` accepts null if the model is nullable, including for nullable foreign entities.
+- `ArrayValidator` accepts null if the model is nullable.
 - `StringValidator` returns all the violations, and not only the first one.
 - `SearchEngine::rankResult()` returns 0 if the query has no keywords, instead of dividing by zero.
 - Images whose filename does not have exactly one dot can be uploaded.
@@ -114,7 +114,7 @@ Routes are `RouteDef` objects, inside a `RootRouteDef`.
 - `ListTransformer` no longer exists, and there is no replacement for fields that are lists.
 - The order of the arguments of the constructor of `FormFactory` has changed.
 - `DateTimeTransformer` returns an `InvalidDateTime` if the date is not valid. Always validate the data of a form before using it.
-- `EntityValidator` is now `ArrayValidator`, and `ForeignEntityValidator` no longer exists: use `ValidatorFactory`.
+- `EntityValidator` is now `ArrayValidator`.
 - The classes of `LMWF\Validation\Violation` are now in `LMWF\Validation\Struct`, except `ConstraintViolationCode`, which is in `LMWF\Validation\Enum`.
 
 ### Other changes

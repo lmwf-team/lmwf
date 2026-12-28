@@ -26,7 +26,7 @@ final class ValidatorFactory
         } elseif ($model instanceof EntityModel) {
             return new ArrayValidator($model);
         } elseif ($model instanceof ForeignEntityModel) {
-            return new ArrayValidator($model->entityModel, acceptsNull: $model->isNullable);
+            return new ForeignEntityValidator($model);
         } elseif ($model instanceof BoolModel) {
             return new BoolValidator($model);
         } elseif ($model instanceof DateTimeModel) {
