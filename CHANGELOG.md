@@ -12,6 +12,7 @@ Exceptions are now only used for mistakes in the code and problems with the serv
 - Form: `InvalidUploadedFile`, for a file that is too big, partially uploaded, or not an image. It is refused by the validator, like `InvalidDateTime`.
 - Form: `InvalidInt`, for a number field whose value is not an integer. It is refused by the validator.
 - Http: `ControllerIssueCode::MalformedForm` and `ControllerIssueCode::WrongCsrf`, with their own optional controllers in `ErrorControllerConf`. By default, `defaultError` is used.
+- ErrorHandling: every exception has a unique code, listed in `ExceptionCode`. PHP errors that `Kernel` turns into exceptions have the code `KERNEL_PHP_ERROR`.
 - DataStructures: `Filename::tryFromString()`, which returns null if the filename is not valid.
 
 ### Changed
@@ -20,6 +21,8 @@ Exceptions are now only used for mistakes in the code and problems with the serv
 - Form: ignoring the result of `ArrayTransformer` or `CsrfTransformer` is an error (`#[\NoDiscard]`), as it is the result of checking the CSRF token.
 - Session: `SessionManager::getCustom()` returns null if the value is not in the session (e.g. because it expired), instead of throwing an exception.
 - Classes without mutable state are readonly.
+- Http: a public route inside a restricted one now has its own exception code, `HTTP_STRUCT_ROOTROUTEDEF_CHILD_IS_PUBLIC_BUT_NOT_PARENT`.
+- Database: the constructor of `InvalidDbDataException` requires a code.
 
 ### Fixed
 
@@ -33,6 +36,7 @@ Exceptions are now only used for mistakes in the code and problems with the serv
 - Form: the exceptions of `LMWF\Form\Exceptions`.
 - Http: `UnsupportedMethodException`, `IHttpException`, `InvalidRouteConfException`, `RootRouteWithDefaultControllerException`, `RouteNotFoundException` and `RoutingError`, which were not used.
 - Http: all the cases of `FormatErr` except `EntNotFound`. A problem with the format of a title is a mistake in the code, so it now throws an exception.
+- ErrorHandling: the cases of `ExceptionCode` that were never used.
 
 ## Upgrading from 4.0 to 4.1
 

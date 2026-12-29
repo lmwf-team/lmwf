@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LMWF\DataStructures;
 
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use Stringable;
 use UnexpectedValueException;
 use voku\helper\ASCII;
@@ -31,7 +32,10 @@ final readonly class Slug implements Stringable
             $this->value = $value;
         }
         if (!$allowEmpty && (0 === strlen($this->value) || 1 !== preg_match('/' . self::SLUG_REGEX . '/', $this->value))) {
-            throw new UnexpectedValueException($this->value);
+            throw new UnexpectedValueException(
+                "'{$this->value}' is not a valid slug.",
+                ExceptionCode::DATASTRUCTURES_SLUG_INVALID->value,
+            );
         }
     }
 

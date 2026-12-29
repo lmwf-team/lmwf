@@ -79,13 +79,19 @@ final readonly class Route
     ) {
         if (!array_is_list($params)) {
             // @Todo Add code and message, test.
-            throw new InvalidArgumentException();
+            throw new InvalidArgumentException(
+                'The route parameters must be a list.',
+                ExceptionCode::HTTP_STRUCT_ROUTE_PARAMS_ARE_NOT_A_LIST->value,
+            );
         }
 
         if (count($params) > count($def->params)) {
             // @todo Test
             // @todo Code
-            throw new InvalidArgumentException('Cannot instantiate a route with more parameters than its definition accepts.');
+            throw new InvalidArgumentException(
+                'Cannot instantiate a route with more parameters than its definition accepts.',
+                ExceptionCode::HTTP_STRUCT_ROUTE_TOO_MANY_PARAMS->value,
+            );
         }
 
         // If it is the root route.
@@ -114,11 +120,17 @@ final readonly class Route
             if (!in_array($seg, array_keys($parent->def->children), strict: true)) {
                 if (!in_array('*', array_keys($parent->def->children), strict: true)) {
                     // @todo Test, add code.
-                    throw new InvalidArgumentException("Definition of route parent does not define any child for the segment '$seg'.");
+                    throw new InvalidArgumentException(
+                        "Definition of route parent does not define any child for the segment '$seg'.",
+                        ExceptionCode::HTTP_STRUCT_ROUTE_PARENT_HAS_NO_CHILD_WITH_SEG->value,
+                    );
                 }
             } elseif ($parent->def->children[$seg] !== $def) {
                 // @todo Test, add code.
-                throw new InvalidArgumentException("Definition of route parent has child for segment '$seg' but it differs from the route definition.");
+                throw new InvalidArgumentException(
+                    "Definition of route parent has child for segment '$seg' but it differs from the route definition.",
+                    ExceptionCode::HTTP_STRUCT_ROUTE_PARENT_HAS_OTHER_CHILD_WITH_SEG->value,
+                );
             }
         }
 
@@ -156,6 +168,7 @@ final readonly class Route
         if ($index >= $this->nParamsMax) {
             throw new OutOfBoundsException(
                 "Definition of route with segment '{$this->seg}' does not allow more than {$this->nParamsMax} parameters, but an attempt was made to access parameter #$index.",
+                ExceptionCode::HTTP_STRUCT_ROUTE_PARAM_INDEX_TOO_HIGH->value,
             );
         }
         if ($index >= count($this->params)) {

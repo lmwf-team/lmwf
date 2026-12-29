@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LMWF\DataStructures;
 
 use InvalidArgumentException;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 
 /**
  * Immutable list of heterogeneous data, guaranteed to have zero-indexed
@@ -21,7 +22,10 @@ final readonly class AppList extends ImmutableArray
     public function __construct(array $data = [])
     {
         if (!array_is_list($data)) {
-            throw new InvalidArgumentException('Constructor must receive a list.');
+            throw new InvalidArgumentException(
+                'Constructor must receive a list.',
+                ExceptionCode::DATASTRUCTURES_APPLIST_NOT_A_LIST->value,
+            );
         }
 
         parent::__construct($data);

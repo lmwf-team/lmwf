@@ -60,7 +60,10 @@ final readonly class FormFactory
         ?string $name = null,
     ): IFormTransformer {
         if (null === $name) {
-            throw new InvalidArgumentException('A name must be provided for non-array transformers.');
+            throw new InvalidArgumentException(
+                'A name must be provided for non-array transformers.',
+                ExceptionCode::FORM_FORMFACTORY_FIELD_NAME_MISSING->value,
+            );
         }
 
         if (null !== $fieldConf->stringEnumModel) {

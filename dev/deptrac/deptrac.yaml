@@ -96,6 +96,7 @@ deptrac:
       - Profiling
     File:
       - DataStructures
+      - ErrorHandling
     Form:
       - Constraint
       - DataStructures
@@ -117,8 +118,10 @@ deptrac:
     Repo:
       - Constraint
       - DataStructures
-    SearchEngine: ~
+    SearchEngine:
+      - ErrorHandling
     Session:
-      - DataStructures
+      - ErrorHandling
     Validation:
       - Constraint
+      - ErrorHandling

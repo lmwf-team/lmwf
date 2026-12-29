@@ -33,7 +33,7 @@ final class RootRouteDefTest extends TestCase
 
     public function testChildOfRestrictedRouteCannotBePublic(): void
     {
-        $this->expectExceptionCode(ExceptionCode::HTTP_STRUCT_ROOTROUTEDEF_CHILD_LESS_RESTRICTIVE_THAN_PARENT->value);
+        $this->expectExceptionCode(ExceptionCode::HTTP_STRUCT_ROOTROUTEDEF_CHILD_IS_PUBLIC_BUT_NOT_PARENT->value);
         RouteFactory::createRootDef(['_' => new RouteDef(roles: Access::Public)], roles: [Role::Admin]);
     }
 
@@ -43,7 +43,7 @@ final class RootRouteDefTest extends TestCase
      */
     public function testAccessIsCheckedThroughInheritance(): void
     {
-        $this->expectExceptionCode(ExceptionCode::HTTP_STRUCT_ROOTROUTEDEF_CHILD_LESS_RESTRICTIVE_THAN_PARENT->value);
+        $this->expectExceptionCode(ExceptionCode::HTTP_STRUCT_ROOTROUTEDEF_CHILD_IS_PUBLIC_BUT_NOT_PARENT->value);
         $this->expectExceptionMessage("'/admin/users/list'");
         RouteFactory::createRootDef([
             'admin' => new RouteDef(roles: [Role::Admin], children: [

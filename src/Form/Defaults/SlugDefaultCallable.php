@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LMWF\Form\Defaults;
 
 use LMWF\DataStructures\Slug;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use UnexpectedValueException;
 
 /**
@@ -31,7 +32,10 @@ final readonly class SlugDefaultCallable implements IDefaultCallable
     {
         $slugSourceFieldValue = $formData[$this->slugSourceFieldId];
         if (!is_string($slugSourceFieldValue) && null !== $slugSourceFieldValue) {
-            throw new UnexpectedValueException("Slug source field value must either be a string or null.");
+            throw new UnexpectedValueException(
+                "Slug source field value must either be a string or null.",
+                ExceptionCode::FORM_DEFAULTS_SLUGDEFAULTCALLABLE_SOURCE_IS_NOT_A_STRING->value,
+            );
         }
         $slug = Slug::transform($slugSourceFieldValue ?? '');
         return '' !== $slug ? $slug : null;

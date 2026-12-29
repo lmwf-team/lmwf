@@ -71,7 +71,10 @@ final readonly class FormConfFactory
         }
         foreach (array_keys($properties) as $pId) {
             if (false === in_array($pId, $processedFieldIds, strict: true)) {
-                throw new InvalidArgumentException("A property of the model ('$pId') wasn't configured for the form.");
+                throw new InvalidArgumentException(
+                    "A property of the model ('$pId') wasn't configured for the form.",
+                    ExceptionCode::FORM_CONF_FORMCONFFACTORY_PROPERTY_NOT_CONFIGURED->value,
+                );
             }
         }
         return $formConf;
@@ -131,7 +134,10 @@ final readonly class FormConfFactory
         } elseif (null !== $model) {
             return $this->getTypeFromModel($model);
         }
-        throw new InvalidArgumentException('Both the type and the model cannot be null as the type of the form field must be set.');
+        throw new InvalidArgumentException(
+            'Both the type and the model cannot be null as the type of the form field must be set.',
+            ExceptionCode::FORM_CONF_FORMCONFFACTORY_TYPE_AND_MODEL_MISSING->value,
+        );
     }
 
     private function getTypeFromModel(IScalarModel $model): FormFieldType
@@ -151,7 +157,7 @@ final readonly class FormConfFactory
         }
         throw new UnexpectedValueException(
             'Model of type ' . get_class($model) . ' is not supported.',
-            ExceptionCode::FORM_CONF_FORMCONFFACTORY_MODEL_NOT_SUPPORTED->value,
+            ExceptionCode::FORM_CONF_FORMCONFFACTORY_NO_TYPE_FOR_MODEL->value,
         );
     }
 }

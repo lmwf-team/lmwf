@@ -7,6 +7,7 @@ namespace LMWF\Form\Transformer;
 use LMWF\DataStructures\Filename;
 use GdImage;
 use LMWF\DataStructures\ImgFormat;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use LMWF\ErrorHandling\Log;
 use LMWF\File\FileService;
 use LMWF\Form\Enum\FormIssueCode;
@@ -140,10 +141,16 @@ final readonly class ImgFileTransformer implements IFormTransformer
             case UPLOAD_ERR_CANT_WRITE:
             case UPLOAD_ERR_EXTENSION:
             case UPLOAD_ERR_NO_TMP_DIR:
-                throw new UnexpectedValueException("Got an unexpected error (code is {$uploadedFile->getError()}) when trying to process uploaded file.");
+                throw new UnexpectedValueException(
+                    "Got an unexpected error (code is {$uploadedFile->getError()}) when trying to process uploaded file.",
+                    ExceptionCode::FORM_TRANSFORMER_IMGFILETRANSFORMER_SERVER_CANNOT_SAVE_UPLOAD->value,
+                );
 
             default:
-                throw new UnexpectedValueException("Got an unknown error (code is {$uploadedFile->getError()}) when trying to process uploaded file.");
+                throw new UnexpectedValueException(
+                    "Got an unknown error (code is {$uploadedFile->getError()}) when trying to process uploaded file.",
+                    ExceptionCode::FORM_TRANSFORMER_IMGFILETRANSFORMER_UNKNOWN_UPLOAD_ERROR->value,
+                );
         }
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LMWF\DataStructures;
 
 use InvalidArgumentException;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 
 /**
  * Immutable list of heterogeneous data, guaranteed to have integer property
@@ -26,6 +27,7 @@ final readonly class AppPosIntArray extends ImmutableArray
             if (!is_int($key)) {
                 throw new InvalidArgumentException(
                     'Keys of AppPosIntArray must be integers.',
+                    ExceptionCode::DATASTRUCTURES_APPPOSINTARRAY_KEY_IS_NOT_AN_INT->value,
                 );
             }
         }

@@ -6,6 +6,7 @@ namespace LMWF\Constraint\Struct;
 
 use Closure;
 use InvalidArgumentException;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 
 /**
  * An ArrayModel where there must be a property identifying the entity amongst
@@ -36,7 +37,10 @@ final readonly class EntityModel extends ArrayModel
     ) {
         parent::__construct($properties, $isNullable);
         if (!key_exists($idKey, $this->properties)) {
-            throw new InvalidArgumentException('Specified ID key is not among the model’s properties.');
+            throw new InvalidArgumentException(
+                'Specified ID key is not among the model’s properties.',
+                ExceptionCode::CONSTRAINT_STRUCT_ENTITYMODEL_ID_KEY_IS_NOT_A_PROPERTY->value,
+            );
         }
     }
 
@@ -64,7 +68,10 @@ final readonly class EntityModel extends ArrayModel
     public function addProperty(string $key, IModel $model): self
     {
         if (key_exists($key, $this->properties)) {
-            throw new InvalidArgumentException('A property already exists with that key.');
+            throw new InvalidArgumentException(
+                'A property already exists with that key.',
+                ExceptionCode::CONSTRAINT_STRUCT_ENTITYMODEL_PROPERTY_ALREADY_EXISTS->value,
+            );
         }
         return new self(
             $this->identifier,
@@ -96,7 +103,10 @@ final readonly class EntityModel extends ArrayModel
                 $this->isNullable,
             );
         }
-        throw new InvalidArgumentException('No property with that key exists.');
+        throw new InvalidArgumentException(
+            'No property with that key exists.',
+            ExceptionCode::CONSTRAINT_STRUCT_ENTITYMODEL_PROPERTY_DOES_NOT_EXIST->value,
+        );
     }
 
     public function setIdentifier(string $newIdentifier): self

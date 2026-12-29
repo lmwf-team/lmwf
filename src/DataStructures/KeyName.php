@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LMWF\DataStructures;
 
 use InvalidArgumentException;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use Stringable;
 use UnexpectedValueException;
 
@@ -26,14 +27,20 @@ final readonly class KeyName implements Stringable
         if (1 === preg_match(self::CAMEL_BACK_ATTRIBUTE_REGEX, $stringInput)) {
             $underscored = preg_replace('/[A-Z]/', '_$0', $stringInput);
             if (null === $underscored) {
-                throw new UnexpectedValueException('Got null when trying to convert camel back to snake case.');
+                throw new UnexpectedValueException(
+                    'Got null when trying to convert camel back to snake case.',
+                    ExceptionCode::DATASTRUCTURES_KEYNAME_CAMEL_CASE_CONVERSION_FAILED->value,
+                );
             }
             $this->value = $this->convert($underscored);
         } else {
             $this->value = $this->convert($stringInput);
         }
         if (0 === strlen($this->value)) {
-            throw new InvalidArgumentException("$stringInput was transformed to an empty string.");
+            throw new InvalidArgumentException(
+                "$stringInput was transformed to an empty string.",
+                ExceptionCode::DATASTRUCTURES_KEYNAME_EMPTY->value,
+            );
         }
     }
 
@@ -43,11 +50,17 @@ final readonly class KeyName implements Stringable
         $stringLowercase = strtolower($stringUnderscore);
         $stringAscii = preg_replace('/[^a-z0-9_]/', '', $stringLowercase);
         if (null === $stringAscii) {
-            throw new UnexpectedValueException('Got null unexpectedly when trying to convert string to ASCII.');
+            throw new UnexpectedValueException(
+                'Got null unexpectedly when trying to convert string to ASCII.',
+                ExceptionCode::DATASTRUCTURES_KEYNAME_ASCII_CONVERSION_FAILED->value,
+            );
         }
         $stringConverted = preg_replace('/(_{2,})|(^_+)|(_+$)/', '', $stringAscii);
         if (null === $stringConverted) {
-            throw new UnexpectedValueException('Converted string is unexpectedly null.');
+            throw new UnexpectedValueException(
+                'Converted string is unexpectedly null.',
+                ExceptionCode::DATASTRUCTURES_KEYNAME_SEPARATORS_REMOVAL_FAILED->value,
+            );
         }
 
         return $stringConverted;

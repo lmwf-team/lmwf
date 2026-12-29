@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace LMWF\Session;
 
-use LMWF\DataStructures\Exceptions\UnexpectedPropertyType;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use LMWF\Session\Struct\SessionConf;
 use RuntimeException;
 use UnexpectedValueException;
@@ -48,7 +48,10 @@ final class SessionManager
         } else {
             $this->isPhpSession = true;
             if (!session_start($conf->toPhpOptions())) {
-                throw new RuntimeException('Could not start the session.');
+                throw new RuntimeException(
+                    'Could not start the session.',
+                    ExceptionCode::SESSION_SESSIONMANAGER_CANNOT_START->value,
+                );
             }
             $this->data =& $_SESSION;
         }
@@ -59,7 +62,10 @@ final class SessionManager
         if (key_exists(self::CSRF, $this->data)) {
             $csrf = $this->data[self::CSRF];
             if (!is_string($csrf)) {
-                throw new UnexpectedValueException("Expected session-stored CSRF to be string.");
+                throw new UnexpectedValueException(
+                    "Expected session-stored CSRF to be string.",
+                    ExceptionCode::SESSION_SESSIONMANAGER_CSRF_IS_NOT_A_STRING->value,
+                );
             }
             return $csrf;
         }
@@ -72,7 +78,10 @@ final class SessionManager
         if ($this->isUserLoggedIn()) {
             $currentUsername = $this->data[self::CURRENT_USERNAME_KEY];
             if (!is_null($currentUsername) && !is_string($currentUsername)) {
-                throw new UnexpectedValueException("Expected session-stored username to either be a string or a null.");
+                throw new UnexpectedValueException(
+                    "Expected session-stored username to either be a string or a null.",
+                    ExceptionCode::SESSION_SESSIONMANAGER_USERNAME_IS_NOT_A_STRING->value,
+                );
             }
             return $currentUsername;
         } else {
@@ -88,7 +97,10 @@ final class SessionManager
     {
         $value = $this->data[self::CUSTOM_PREFIX . $key] ?? null;
         if (null !== $value && !is_string($value)) {
-            throw new UnexpectedValueException("Expected session value with key '$key' to be a string.");
+            throw new UnexpectedValueException(
+                "Expected session value with key '$key' to be a string.",
+                ExceptionCode::SESSION_SESSIONMANAGER_CUSTOM_VALUE_IS_NOT_A_STRING->value,
+            );
         }
         return $value;
     }
@@ -130,7 +142,10 @@ final class SessionManager
     {
         if (key_exists(self::MESSAGES, $this->data)) {
             if (!is_array($this->data[self::MESSAGES]) || !array_is_list($this->data[self::MESSAGES])) {
-                throw new UnexpectedPropertyType(self::MESSAGES, 'array', $this->data[self::MESSAGES]);
+                throw new UnexpectedValueException(
+                    'Expected list of messages in session to be a list.',
+                    ExceptionCode::SESSION_SESSIONMANAGER_CANNOT_ADD_MESSAGE_TO_NON_LIST->value,
+                );
             }
             $this->data[self::MESSAGES][] = $msg;
         } else {
@@ -148,11 +163,17 @@ final class SessionManager
         if (key_exists(self::MESSAGES, $this->data)) {
             $msgs = $this->data[self::MESSAGES];
             if (!is_array($msgs) || !array_is_list($msgs)) {
-                throw new UnexpectedValueException("Expected list of messages in session to be a list.");
+                throw new UnexpectedValueException(
+                    "Expected list of messages in session to be a list.",
+                    ExceptionCode::SESSION_SESSIONMANAGER_MESSAGES_ARE_NOT_A_LIST->value,
+                );
             }
             foreach ($msgs as $msg) {
                 if (!is_string($msg)) {
-                    throw new UnexpectedValueException("Expected list of messages in session to only contain strings.");
+                    throw new UnexpectedValueException(
+                        "Expected list of messages in session to only contain strings.",
+                        ExceptionCode::SESSION_SESSIONMANAGER_MESSAGE_IS_NOT_A_STRING->value,
+                    );
                 }
             }
             $this->data[self::MESSAGES] = [];
@@ -169,7 +190,10 @@ final class SessionManager
     private function renewId(): void
     {
         if ($this->isPhpSession && !session_regenerate_id(delete_old_session: true)) {
-            throw new RuntimeException('Could not renew the session ID.');
+            throw new RuntimeException(
+                'Could not renew the session ID.',
+                ExceptionCode::SESSION_SESSIONMANAGER_CANNOT_RENEW_ID->value,
+            );
         }
     }
 }

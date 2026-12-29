@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LMWF\DataStructures;
 
 use InvalidArgumentException;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use Stringable;
 use UnexpectedValueException;
 
@@ -29,10 +30,16 @@ final readonly class Filename implements Stringable
         public string $ext,
     ) {
         if (false === $this->isPartCorrect($ext, allowSep: false)) {
-            throw new InvalidArgumentException("Extension \"$ext\" of file with base \"$basename\" is not valid.");
+            throw new InvalidArgumentException(
+                "Extension \"$ext\" of file with base \"$basename\" is not valid.",
+                ExceptionCode::DATASTRUCTURES_FILENAME_INVALID_EXTENSION->value,
+            );
         }
         if (false === $this->isPartCorrect($basename, allowSep: true)) {
-            throw new InvalidArgumentException("Base name \"$basename\" of file with extension \"$ext\" is not valid.");
+            throw new InvalidArgumentException(
+                "Base name \"$basename\" of file with extension \"$ext\" is not valid.",
+                ExceptionCode::DATASTRUCTURES_FILENAME_INVALID_BASENAME->value,
+            );
         }
     }
 
@@ -63,7 +70,10 @@ final readonly class Filename implements Stringable
         $parts = explode('.', $filename);
         $nParts = count($parts);
         if ($nParts !== 2) {
-            throw new UnexpectedValueException('There should be exactly one dot in the filename (preceding the extension).');
+            throw new UnexpectedValueException(
+                'There should be exactly one dot in the filename (preceding the extension).',
+                ExceptionCode::DATASTRUCTURES_FILENAME_NOT_EXACTLY_ONE_DOT->value,
+            );
         }
         if ($transform) {
             $parts = array_map(fn ($value) => Slug::transform($value), $parts);

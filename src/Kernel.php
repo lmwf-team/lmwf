@@ -7,6 +7,7 @@ namespace LMWF;
 use DI\ContainerBuilder;
 use ErrorException;
 use LMWF\Database\Struct\DatabaseConf;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use LMWF\ErrorHandling\Log;
 use LMWF\File\Struct\FileConf;
 use LMWF\File\FileService;
@@ -117,7 +118,13 @@ final class Kernel
             string $file,
             int $line
         ): bool {
-            throw new ErrorException($message, 0, $severity, $file, $line);
+            throw new ErrorException(
+                $message,
+                ExceptionCode::KERNEL_PHP_ERROR->value,
+                $severity,
+                $file,
+                $line,
+            );
         });
     }
 }

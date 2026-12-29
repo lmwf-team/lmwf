@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LMWF\Constraint\Struct;
 
 use InvalidArgumentException;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 
 final readonly class ForeignEntityModel extends AbstractModel
 {
@@ -15,7 +16,10 @@ final readonly class ForeignEntityModel extends AbstractModel
         bool $isNullable = false,
     ) {
         if ($entityModel->isNullable) {
-            throw new InvalidArgumentException('The entity model of a foreign entity model cannot be nullable.');
+            throw new InvalidArgumentException(
+                'The entity model of a foreign entity model cannot be nullable.',
+                ExceptionCode::CONSTRAINT_STRUCT_FOREIGNENTITYMODEL_ENTITY_MODEL_IS_NULLABLE->value,
+            );
         }
         parent::__construct($isNullable);
     }

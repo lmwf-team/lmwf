@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LMWF\Constraint\Struct;
 
 use InvalidArgumentException;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 
 /**
  * @todo For now, it only works with string-backed enums.
@@ -26,7 +27,10 @@ final readonly class EnumConstraint implements IEnumConstraint
         $values = [];
         foreach ($enumCases as $c) {
             if (!is_string($c->value)) {
-                throw new InvalidArgumentException('Enum must be string-backed.');
+                throw new InvalidArgumentException(
+                    'Enum must be string-backed.',
+                    ExceptionCode::CONSTRAINT_STRUCT_ENUMCONSTRAINT_ENUM_IS_NOT_STRING_BACKED->value,
+                );
             }
             $values[] = $c->value;
         }

@@ -4,8 +4,15 @@ includes:
     - ../../vendor/spaze/phpstan-disallowed-calls/extension.neon
 rules:
     - LMWF\Tests\PHPStan\EnumRule
+    - LMWF\Tests\PHPStan\ExceptionCodeRule
     - LMWF\Tests\PHPStan\SrcFileRule
     - LMWF\Tests\PHPStan\StructRule
+    - LMWF\Tests\PHPStan\UniqueExceptionCodeRule
+services:
+    -
+        class: LMWF\Tests\PHPStan\ExceptionCodeCollector
+        tags:
+            - phpstan.collector
 parameters:
     level: 10
     paths:

@@ -50,7 +50,10 @@ final readonly class Router
 
         if (!array_is_list($nextSegs)) {
             // @todo Test, add code
-            throw new InvalidArgumentException();
+            throw new InvalidArgumentException(
+                'The path segments must be a list.',
+                ExceptionCode::HTTP_ROUTING_ROUTER_NEXT_SEGS_ARE_NOT_A_LIST->value,
+            );
         }
 
         $nNextSegs = count($nextSegs);

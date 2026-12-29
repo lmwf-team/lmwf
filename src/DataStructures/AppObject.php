@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LMWF\DataStructures;
 
 use InvalidArgumentException;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use OutOfBoundsException;
 
 /**
@@ -24,11 +25,17 @@ final readonly class AppObject extends ImmutableArray
     public function __construct(array $array = [])
     {
         if (array_is_list($array) && [] !== $array) {
-            throw new InvalidArgumentException('App array must be an associative array with string keys, not a list.');
+            throw new InvalidArgumentException(
+                'App array must be an associative array with string keys, not a list.',
+                ExceptionCode::DATASTRUCTURES_APPOBJECT_IS_A_LIST->value,
+            );
         }
         foreach ($array as $key => $_) {
             if (!is_string($key)) {
-                throw new InvalidArgumentException("Property keys of AppObjects MUST be strings, which is not the case of the key '{$key}'.");
+                throw new InvalidArgumentException(
+                    "Property keys of AppObjects MUST be strings, which is not the case of the key '{$key}'.",
+                    ExceptionCode::DATASTRUCTURES_APPOBJECT_KEY_IS_NOT_A_STRING->value,
+                );
             }
         }
 
@@ -55,7 +62,10 @@ final readonly class AppObject extends ImmutableArray
     public function removeProperty(string $keyToRemove): self
     {
         if (!$this->offsetExists($keyToRemove)) {
-            throw new OutOfBoundsException("There is no property with the key: {$keyToRemove}.");
+            throw new OutOfBoundsException(
+                "There is no property with the key: {$keyToRemove}.",
+                ExceptionCode::DATASTRUCTURES_APPOBJECT_PROPERTY_TO_REMOVE_DOES_NOT_EXIST->value,
+            );
         }
         $newData = [];
         foreach ($this->data as $key => $value) {

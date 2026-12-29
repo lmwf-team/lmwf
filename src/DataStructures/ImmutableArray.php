@@ -10,6 +10,7 @@ use BadMethodCallException;
 use Countable;
 use IteratorAggregate;
 use LMWF\DataStructures\Exceptions\UnexpectedPropertyType;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use OutOfBoundsException;
 use Traversable;
 use UnexpectedValueException;
@@ -262,7 +263,10 @@ abstract readonly class ImmutableArray implements ArrayAccess, Countable, IArray
         $value = $this->data[$key];
         if (is_int($value)) {
             if ($value < 1) {
-                throw new UnexpectedValueException("Property with key '$key' has a value of '$value', which is not strictly positive.");
+                throw new UnexpectedValueException(
+                    "Property with key '$key' has a value of '$value', which is not strictly positive.",
+                    ExceptionCode::DATASTRUCTURES_IMMUTABLEARRAY_INT_IS_NOT_POSITIVE->value,
+                );
             }
             return $value;
         }
@@ -331,7 +335,10 @@ abstract readonly class ImmutableArray implements ArrayAccess, Countable, IArray
             }
         }
 
-        throw new OutOfBoundsException("Object does not posess the specified property ({$offset}).");
+        throw new OutOfBoundsException(
+            "Object does not posess the specified property ({$offset}).",
+            ExceptionCode::DATASTRUCTURES_IMMUTABLEARRAY_PROPERTY_DOES_NOT_EXIST->value,
+        );
     }
 
     /**
@@ -358,13 +365,19 @@ abstract readonly class ImmutableArray implements ArrayAccess, Countable, IArray
     #[\Override]
     public function offsetSet(mixed $offset, mixed $value): void
     {
-        throw new BadMethodCallException(self::class . ' objects are immutable.');
+        throw new BadMethodCallException(
+            self::class . ' objects are immutable.',
+            ExceptionCode::DATASTRUCTURES_IMMUTABLEARRAY_CANNOT_SET_PROPERTY->value,
+        );
     }
 
     #[\Override]
     public function offsetUnset(mixed $offset): void
     {
-        throw new BadMethodCallException(self::class . ' objects are immutable.');
+        throw new BadMethodCallException(
+            self::class . ' objects are immutable.',
+            ExceptionCode::DATASTRUCTURES_IMMUTABLEARRAY_CANNOT_UNSET_PROPERTY->value,
+        );
     }
 
     /**

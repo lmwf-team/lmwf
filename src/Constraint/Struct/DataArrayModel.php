@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LMWF\Constraint\Struct;
 
 use InvalidArgumentException;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 
 /**
  * Default implementation of the ArrayModel abstract class.
@@ -15,7 +16,10 @@ final readonly class DataArrayModel extends ArrayModel
     public function addProperty(string $key, IModel $model): self
     {
         if (key_exists($key, $this->properties)) {
-            throw new InvalidArgumentException('A property already exists with that key.');
+            throw new InvalidArgumentException(
+                'A property already exists with that key.',
+                ExceptionCode::CONSTRAINT_STRUCT_DATAARRAYMODEL_PROPERTY_ALREADY_EXISTS->value,
+            );
         }
         return new self(
             [$key => $model] + $this->properties,
@@ -44,6 +48,9 @@ final readonly class DataArrayModel extends ArrayModel
                 $this->isNullable,
             );
         }
-        throw new InvalidArgumentException('No property with that key exists.');
+        throw new InvalidArgumentException(
+            'No property with that key exists.',
+            ExceptionCode::CONSTRAINT_STRUCT_DATAARRAYMODEL_PROPERTY_DOES_NOT_EXIST->value,
+        );
     }
 }

@@ -16,6 +16,7 @@ use LMWF\Constraint\Struct\IntModel;
 use LMWF\Constraint\Struct\ListModel;
 use LMWF\Constraint\Struct\StringEnumModel;
 use LMWF\Constraint\Struct\StringModel;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 
 final readonly class ValidatorFactory
 {
@@ -42,6 +43,9 @@ final readonly class ValidatorFactory
         } elseif ($model instanceof StringEnumModel) {
             return new StringEnumValidator($model);
         }
-        throw new DomainException('Model is not of type known to the validator.');
+        throw new DomainException(
+            'Model is not of type known to the validator.',
+            ExceptionCode::VALIDATION_VALIDATORFACTORY_MODEL_NOT_SUPPORTED->value,
+        );
     }
 }

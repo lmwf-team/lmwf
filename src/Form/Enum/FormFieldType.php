@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LMWF\Form\Enum;
 
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use OutOfBoundsException;
 
 enum FormFieldType: string
@@ -23,6 +24,9 @@ enum FormFieldType: string
                 return $case;
             }
         }
-        throw new OutOfBoundsException("Cannot find field type matching '$value'.");
+        throw new OutOfBoundsException(
+            "Cannot find field type matching '$value'.",
+            ExceptionCode::FORM_ENUM_FORMFIELDTYPE_UNKNOWN_TYPE->value,
+        );
     }
 }

@@ -23,6 +23,7 @@ use LMWF\Constraint\Struct\EntityListModel;
 use LMWF\Constraint\Struct\ListModel;
 use LMWF\Constraint\Struct\StringEnumModel;
 use LMWF\Constraint\Struct\StringModel;
+use LMWF\ErrorHandling\Enum\ExceptionCode;
 use UnexpectedValueException;
 
 /**
@@ -59,7 +60,10 @@ final readonly class DbEntityManager
             }
             if (is_array($pValue)) {
                 if (array_is_list($pValue) && [] !== $pValue) {
-                    throw new UnexpectedValueException('Cannot convert an app data list into DB data.');
+                    throw new UnexpectedValueException(
+                        'Cannot convert an app data list into DB data.',
+                        ExceptionCode::DATABASE_DBENTITYMANAGER_CANNOT_CONVERT_LIST->value,
+                    );
                 }
 
                 // @phpstan-ignore argument.type, argument.type
@@ -89,7 +93,10 @@ final readonly class DbEntityManager
         } elseif ($appVar instanceof BackedEnum) {
             return $appVar->value;
         }
-        throw new InvalidArgumentException("Could not convert App variable with type " . gettype($appVar) . " into DB scalar.");
+        throw new InvalidArgumentException(
+            "Could not convert App variable with type " . gettype($appVar) . " into DB scalar.",
+            ExceptionCode::DATABASE_DBENTITYMANAGER_CANNOT_CONVERT_APP_VAR->value,
+        );
     }
 
     /**
@@ -123,9 +130,17 @@ final readonly class DbEntityManager
             return null;
         }
         if (null === $dbData) {
-            throw new NullDbDataNotAllowedException($dbData, $model);
+            throw new NullDbDataNotAllowedException(
+                $dbData,
+                $model,
+                ExceptionCode::DATABASE_DBENTITYMANAGER_NULL_NOT_ALLOWED->value,
+            );
         } else {
-            throw new InvalidDbDataException($dbData, $model);
+            throw new InvalidDbDataException(
+                $dbData,
+                $model,
+                ExceptionCode::DATABASE_DBENTITYMANAGER_INVALID_SCALAR->value,
+            );
         }
     }
 
@@ -144,7 +159,10 @@ final readonly class DbEntityManager
     public function convertDbRowsToAppObject(array $dbRows, EntityModel $model, int $index = 0): AppObject
     {
         if (!array_is_list($dbRows)) {
-            throw new InvalidArgumentException('$dbRows must be a list of rows.');
+            throw new InvalidArgumentException(
+                '$dbRows must be a list of rows.',
+                ExceptionCode::DATABASE_DBENTITYMANAGER_ROWS_ARE_NOT_A_LIST->value,
+            );
         }
 
         $transientAppObject = [];
@@ -160,18 +178,29 @@ final readonly class DbEntityManager
                  */
                 $referenceId = $dbRows[$index][$model->identifier . self::SEP . $property->referenceKeyInParent];
                 if (null !== $referenceId && !is_string($referenceId) && !is_int($referenceId)) {
-                    throw new InvalidDbDataException($referenceId, $property, $property->referenceKeyInParent);
+                    throw new InvalidDbDataException(
+                        $referenceId,
+                        $property,
+                        ExceptionCode::DATABASE_DBENTITYMANAGER_INVALID_ENTITY_REFERENCE_ID->value,
+                        $property->referenceKeyInParent,
+                    );
                 }
                 if (null !== $referenceId) {
                     $referencedRowNos = $this->getReferencedRowNos($dbRows, $property, $referenceId);
                     if (count($referencedRowNos) > 0) {
                         $value = $this->convertDbRowsToAppObject($dbRows, $property->entityModel, $referencedRowNos[0]);
                     } elseif (!$property->isNullable) {
-                        throw new UnexpectedValueException("Could not find specifed foreign entity using reference ID {$referenceId} and reference key {$property->referenceKeyInParent} in parent and {$property->referenceKeyInChild} in child for property {$key}.");
+                        throw new UnexpectedValueException(
+                            "Could not find specifed foreign entity using reference ID {$referenceId} and reference key {$property->referenceKeyInParent} in parent and {$property->referenceKeyInChild} in child for property {$key}.",
+                            ExceptionCode::DATABASE_DBENTITYMANAGER_FOREIGN_ENTITY_NOT_FOUND->value,
+                        );
                     }
                 } elseif (!$property->isNullable) {
                     // @todo Add test for this edge case.
-                    throw new InvalidArgumentException('Mandatory sub entity reference id is null.');
+                    throw new InvalidArgumentException(
+                        'Mandatory sub entity reference id is null.',
+                        ExceptionCode::DATABASE_DBENTITYMANAGER_MANDATORY_REFERENCE_ID_IS_NULL->value,
+                    );
                 }
             } elseif ($property instanceof EntityModel) {
                 $value = $this->convertDbRowsToAppObject($dbRows, $property, $index);
@@ -179,13 +208,21 @@ final readonly class DbEntityManager
                 $itemModel = $property->itemModel;
                 $referenceId = $dbRows[$index][$model->identifier . self::SEP . $itemModel->referenceKeyInParent];
                 if (null !== $referenceId && !is_string($referenceId) && !is_int($referenceId)) {
-                    throw new InvalidDbDataException($referenceId, $itemModel, $itemModel->referenceKeyInParent);
+                    throw new InvalidDbDataException(
+                        $referenceId,
+                        $itemModel,
+                        ExceptionCode::DATABASE_DBENTITYMANAGER_INVALID_LIST_REFERENCE_ID->value,
+                        $itemModel->referenceKeyInParent,
+                    );
                 }
                 $value = $this->convertDbEntityList($dbRows, $property, $referenceId);
             } elseif ($property instanceof IScalarModel) {
                 $value = $this->convertDbScalar($dbRows[$index][$model->identifier . self::SEP . $key], $property);
             } else {
-                throw new UnexpectedValueException('Given property is not of any expected type.');
+                throw new UnexpectedValueException(
+                    'Given property is not of any expected type.',
+                    ExceptionCode::DATABASE_DBENTITYMANAGER_PROPERTY_MODEL_NOT_SUPPORTED->value,
+                );
             }
 
             $transientAppObject[$key] = $value;

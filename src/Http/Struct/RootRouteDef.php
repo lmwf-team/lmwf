@@ -60,7 +60,7 @@ final readonly class RootRouteDef
                 if ($childRoles instanceof Access) {
                     throw new InvalidArgumentException(
                         "The route definition '$childPath' is public but its parent is restricted to some roles.",
-                        ExceptionCode::HTTP_STRUCT_ROOTROUTEDEF_CHILD_LESS_RESTRICTIVE_THAN_PARENT->value,
+                        ExceptionCode::HTTP_STRUCT_ROOTROUTEDEF_CHILD_IS_PUBLIC_BUT_NOT_PARENT->value,
                     );
                 }
                 $addedRoles = array_filter($childRoles, fn ($role) => !in_array($role, $roles, strict: true));
