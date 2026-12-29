@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\Http\Routing;
 
+use LMWF\Http\Enum\FormatErr;
 use LMWF\Http\Routing\EntPageTitleFormatter;
 use LMWF\Tests\Mocks\ContainerMock;
 use LMWF\Tests\Mocks\UserRepo;
@@ -44,6 +45,14 @@ final class EntPageTitleFormatterTest extends TestCase
         self::assertEquals(
             UserRepo::USER_NAME . ' = ' . UserRepo::USER_NAME,
             $this->formatter->format('{{ name }} = {{ name }}', UserRepo::USER_ID, UserRepo::class),
+        );
+    }
+
+    public function testEntityThatDoesNotExist(): void
+    {
+        self::assertSame(
+            FormatErr::EntNotFound,
+            $this->formatter->format('{{ name }}', 'non-existing', UserRepo::class),
         );
     }
 }

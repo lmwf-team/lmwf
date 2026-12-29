@@ -32,6 +32,7 @@ Exceptions are now only used for mistakes in the code and problems with the serv
 
 - Form: the exceptions of `LMWF\Form\Exceptions`.
 - Http: `UnsupportedMethodException`, `IHttpException`, `InvalidRouteConfException`, `RootRouteWithDefaultControllerException`, `RouteNotFoundException` and `RoutingError`, which were not used.
+- Http: all the cases of `FormatErr` except `EntNotFound`. A problem with the format of a title is a mistake in the code, so it now throws an exception.
 
 ## Upgrading from 4.0 to 4.1
 
