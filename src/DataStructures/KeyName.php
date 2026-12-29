@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use Stringable;
 use UnexpectedValueException;
 
-final class KeyName implements Stringable
+final readonly class KeyName implements Stringable
 {
     public const INPUT_SEPARATORS = [
         ' ',

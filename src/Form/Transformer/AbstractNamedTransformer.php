@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace LMWF\Form\Transformer;
 
-abstract class AbstractNamedTransformer implements IFormTransformer
+abstract readonly class AbstractNamedTransformer implements IFormTransformer
 {
     public function __construct(
         private string $name,

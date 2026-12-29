@@ -32,7 +32,7 @@ use LogicException;
  *
  * @phpstan-import-type fieldconfparams from FormConfFactory
  */
-final class FormFactory
+final readonly class FormFactory
 {
     public const CSRF_FORM_ELEMENT_NAME = '_csrf';
 

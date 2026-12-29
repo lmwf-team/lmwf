@@ -8,7 +8,7 @@ use LMWF\Constraint\Struct\IUploadedImageConstraint;
 use LMWF\Constraint\Struct\UploadedImageConstraint;
 use LMWF\Constraint\Struct\StringModel;
 
-final class UploadedImageModelFactory
+final readonly class UploadedImageModelFactory
 {
     public function getModel(bool $isNullable = false): StringModel
     {

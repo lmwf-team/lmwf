@@ -35,6 +35,16 @@ final class DateTimeTransformerTest extends TestCase
         self::assertNull($this->transformer->transformSubmittedData(['date' => ''], []));
     }
 
+    public function testDateThatCannotBeStoredIsInvalid(): void
+    {
+        foreach (['+99999 years', '-5000-01-01'] as $date) {
+            self::assertEquals(
+                new InvalidDateTime($date),
+                $this->transformer->transformSubmittedData(['date' => $date], []),
+            );
+        }
+    }
+
     public function testInvalidDateIsRefusedByValidator(): void
     {
         $value = $this->transformer->transformSubmittedData(['date' => 'not a date'], []);

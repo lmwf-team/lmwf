@@ -13,7 +13,7 @@ use voku\helper\ASCII;
  * @todo Do not use dependency?
  * @todo web namespace?
  */
-final class Slug implements Stringable
+final readonly class Slug implements Stringable
 {
     public const int SLUG_MAX_LENGTH = 255;
 
@@ -41,8 +41,13 @@ final class Slug implements Stringable
         return $this->value;
     }
 
+    /**
+     * @return string A valid slug, or an empty string if the value has no
+     * character that can be used in a slug (e.g. only punctuation).
+     */
     public static function transform(string $value): string
     {
-        return substr(ASCII::to_slugify($value, language: 'fr'), 0, self::SLUG_MAX_LENGTH);
+        // The slug can be cut just after a hyphen, which would be invalid.
+        return rtrim(substr(ASCII::to_slugify($value, language: 'fr'), 0, self::SLUG_MAX_LENGTH), '-');
     }
 }

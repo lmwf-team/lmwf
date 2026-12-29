@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace LMWF\Form\Transformer;
 
-use LMWF\Form\Exceptions\MissingInputException;
-use UnexpectedValueException;
+use LMWF\Form\Enum\FormIssueCode;
+use LMWF\Form\Struct\FormIssue;
 
-abstract class AbstractStringTransformer
+abstract readonly class AbstractStringTransformer
 {
     public function __construct(
         private string $name,
@@ -16,18 +16,16 @@ abstract class AbstractStringTransformer
 
     /**
      * @param array<mixed> $parsedPayload
-     * @return string|null The submitted, non-empty string, or null if the string is empty.
-     * @throws MissingInputException If no input bears the specified name.
-     * @throws UnexpectedValueException If the value associated with the input is not a string.
+     * @return string|null|FormIssue The submitted, non-empty string, null if
+     * the string is empty, or an issue if there is no input with the specified
+     * name or if its value is not a valid UTF-8 string. Browsers always send
+     * valid UTF-8, and the database would refuse anything else.
      */
-    public function extractTextInput(array $parsedPayload): ?string
+    public function extractTextInput(array $parsedPayload): null|string|FormIssue
     {
-        if (!key_exists($this->name, $parsedPayload)) {
-            throw new MissingInputException($this->name);
-        }
-        $value = $parsedPayload[$this->name];
-        if (!is_string($value)) {
-            throw new UnexpectedValueException('Submitted value is expected to be string.');
+        $value = $parsedPayload[$this->name] ?? null;
+        if (!is_string($value) || !mb_check_encoding($value, 'UTF-8')) {
+            return new FormIssue(FormIssueCode::MalformedInput, $this->name);
         }
 
         return '' !== $value ? $value : null;

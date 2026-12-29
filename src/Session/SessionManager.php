@@ -80,10 +80,14 @@ final class SessionManager
         }
     }
 
-    public function getCustom(string $key): string
+    /**
+     * @return ?string Null if the value was never set, or if the session
+     * expired since.
+     */
+    public function getCustom(string $key): ?string
     {
-        $value = $this->data[self::CUSTOM_PREFIX . $key];
-        if (!is_string($value)) {
+        $value = $this->data[self::CUSTOM_PREFIX . $key] ?? null;
+        if (null !== $value && !is_string($value)) {
             throw new UnexpectedValueException("Expected session value with key '$key' to be a string.");
         }
         return $value;

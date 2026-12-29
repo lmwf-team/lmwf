@@ -31,7 +31,7 @@ use UnexpectedValueException;
  * @phpstan-type dbscalar int|float|null|string
  * @phpstan-type dbrow array<string, dbscalar>
  */
-final class DbEntityManager
+final readonly class DbEntityManager
 {
     public const SEP = '_';
 

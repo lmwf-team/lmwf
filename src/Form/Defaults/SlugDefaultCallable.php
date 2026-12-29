@@ -21,13 +21,19 @@ final readonly class SlugDefaultCallable implements IDefaultCallable
     ) {
     }
 
+    /**
+     * @return ?string Null if the source field is empty, or if no slug can be
+     * created from it (e.g. only punctuation). The validator then refuses it,
+     * unless the slug is optional.
+     */
     #[\Override]
-    public function generateValue(array $formData): mixed
+    public function generateValue(array $formData): ?string
     {
         $slugSourceFieldValue = $formData[$this->slugSourceFieldId];
         if (!is_string($slugSourceFieldValue) && null !== $slugSourceFieldValue) {
             throw new UnexpectedValueException("Slug source field value must either be a string or null.");
         }
-        return null !== $slugSourceFieldValue ? (new Slug($slugSourceFieldValue, true))->__toString() : null;
+        $slug = Slug::transform($slugSourceFieldValue ?? '');
+        return '' !== $slug ? $slug : null;
     }
 }

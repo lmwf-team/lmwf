@@ -6,7 +6,7 @@ namespace LMWF\Constraint\Factory;
 
 use LMWF\Constraint\Struct\StringModel;
 
-final class UrlModelFactory
+final readonly class UrlModelFactory
 {
     public const URL_MAX_LENGTH = 255;
 

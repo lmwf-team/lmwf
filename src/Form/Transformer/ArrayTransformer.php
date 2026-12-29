@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace LMWF\Form\Transformer;
 
-use UnexpectedValueException;
+use LMWF\ErrorHandling\Log;
 use LMWF\Form\Defaults\IDefaultCallable;
+use LMWF\Form\Enum\FormIssueCode;
+use LMWF\Form\Struct\FormIssue;
 
-final class ArrayTransformer implements IFormTransformer
+final readonly class ArrayTransformer implements IFormTransformer
 {
     /**
      * @param array<string, IFormTransformer> $fieldTransformers
@@ -25,11 +27,15 @@ final class ArrayTransformer implements IFormTransformer
     }
 
     /**
-     * @return array<string, mixed> An empty array if no data was submitted, or an associate
-     * arrays of transformed submitted data mapped by $fieldTransformers keys.
+     * @return array<string, mixed>|FormIssue An associative array of transformed
+     * submitted data mapped by $fieldTransformers keys, which still has to be
+     * validated, or an issue if the form must be refused as a whole. The issue
+     * must not be ignored, including for a form without any field, as it is the
+     * result of checking the CSRF token.
      */
+    #[\NoDiscard('the form must be refused if a FormIssue is returned')]
     #[\Override]
-    public function transformSubmittedData(array $parsedPayload, array $uploadedFiles): array
+    public function transformSubmittedData(array $parsedPayload, array $uploadedFiles): array|FormIssue
     {
         // Even if this transformer has a name, $parsedPayload[$this->name] might
         // still not exist if it contains fields that are not included in the
@@ -38,23 +44,30 @@ final class ArrayTransformer implements IFormTransformer
         $relevantUploadedFiles = null === $this->name ? $uploadedFiles : ($uploadedFiles[$this->name] ?? []);
 
         if (!is_array($relevantParsedBody) || !is_array($relevantUploadedFiles)) {
-            throw new UnexpectedValueException("The form with name {$this->name} is expected to be an array, got {get_class($this->name)} instead.");
+            return $this->refuse(new FormIssue(FormIssueCode::MalformedInput, $this->name ?? ''));
         }
 
         // Must be done first, as transforming a field can have side effects, such as
         // saving an uploaded image.
         if (null !== $this->csrf) {
-            $this->csrf->transformSubmittedData($relevantParsedBody, $relevantUploadedFiles);
+            $csrf = $this->csrf->transformSubmittedData($relevantParsedBody, $relevantUploadedFiles);
+            if ($csrf instanceof FormIssue) {
+                return $this->refuse($csrf);
+            }
         }
 
         $formData = [];
         $nullFieldNames = [];
         foreach ($this->fieldTransformers as $fieldName => $fieldTransformer) {
-            $formData[$fieldName] = $fieldTransformer->transformSubmittedData(
+            $value = $fieldTransformer->transformSubmittedData(
                 $relevantParsedBody,
                 $relevantUploadedFiles,
             );
-            if (null === $formData[$fieldName]) {
+            if ($value instanceof FormIssue) {
+                return $this->refuse($value);
+            }
+            $formData[$fieldName] = $value;
+            if (null === $value) {
                 $nullFieldNames[] = $fieldName;
             }
         }
@@ -64,5 +77,15 @@ final class ArrayTransformer implements IFormTransformer
             }
         }
         return $formData;
+    }
+
+    /**
+     * Log the issue, as it can also be caused by a field that the developer
+     * forgot to add to the HTML form.
+     */
+    private function refuse(FormIssue $issue): FormIssue
+    {
+        Log::warn("Refused a submitted form: {$issue->code->name} for the field '{$issue->fieldName}'.");
+        return $issue;
     }
 }

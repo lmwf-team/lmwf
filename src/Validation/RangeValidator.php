@@ -7,7 +7,7 @@ namespace LMWF\Validation;
 use LMWF\Validation\Struct\IndividualViolation;
 use LMWF\Constraint\Struct\IRangeConstraint;
 
-final class RangeValidator
+final readonly class RangeValidator
 {
     public function __construct(
         private IRangeConstraint $constraint,

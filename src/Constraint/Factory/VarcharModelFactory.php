@@ -6,7 +6,7 @@ namespace LMWF\Constraint\Factory;
 
 use LMWF\Constraint\Struct\StringModel;
 
-final class VarcharModelFactory
+final readonly class VarcharModelFactory
 {
     public const MAX_LENGTH = 255;
 

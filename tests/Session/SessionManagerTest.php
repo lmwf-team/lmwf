@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\Session;
 
-use LMWF\Form\Exceptions\WrongCsrfException;
+use LMWF\Form\Enum\FormIssueCode;
+use LMWF\Form\Struct\FormIssue;
 use LMWF\Form\Transformer\CsrfTransformer;
 use LMWF\Session\Struct\SessionConf;
 use LMWF\Session\SessionManager;
@@ -36,6 +37,11 @@ final class SessionManagerTest extends TestCase
         self::assertNotSame($csrf, $this->session->getCsrf());
     }
 
+    public function testCustomValueIsNullIfItIsNotInTheSession(): void
+    {
+        self::assertNull($this->session->getCustom('key'));
+    }
+
     public function testLoggingOutDeletesEverything(): void
     {
         $this->session->setCurrentUsername('user');
@@ -59,12 +65,10 @@ final class SessionManagerTest extends TestCase
     public function testInvalidCsrf(): void
     {
         foreach (['', 'wrong', ['array']] as $csrf) {
-            try {
-                new CsrfTransformer($this->session)->transformSubmittedData(['_csrf' => $csrf], []);
-                self::fail('An invalid CSRF token was accepted.');
-            } catch (WrongCsrfException) {
-                $this->addToAssertionCount(1);
-            }
+            self::assertEquals(
+                new FormIssue(FormIssueCode::WrongCsrf, '_csrf'),
+                new CsrfTransformer($this->session)->transformSubmittedData(['_csrf' => $csrf], []),
+            );
         }
     }
 }

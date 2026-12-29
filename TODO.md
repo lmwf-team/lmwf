@@ -1,0 +1,31 @@
+
+- dsn for claude: DONE
+- improve lmwf, add more tests
+   - static conf DONE
+   - deptrac fixed, must fail on ci if anything invalid DONE
+   - readme updated DONE
+   - folder structure more consistent DONE
+   - Use plural for module names?
+   - module description under graph
+   - only use exceptions to report error in the app that needs correcting, enforce the presence of a unique code with static analysis, enforce readonly
+   - remove unused imports: DONE
+   - declare php extension dependencies 
+   - find a better name for kernel, move it into its own module
+   - check static that structs are structs (in Structs) and that enums are enums (in Enums): DONE
+   - check override are present: DONE
+   - string constraint: either regex or enums or lower / upper or uploaded image
+   - can an entity model contain an entity model as one of its properties in dbmanager 
+- update mf to new lmwf version
+- crank up phpstan to max strictness, like lmwf, using lmwf's custom rules too
+- fix mf issues
+- move database manager to lmwf
+    - Why tablesVersion? Should be extracted from the number of alters given to DatabaseManager.
+    - Move getLastInsertId, dropDatabase to lmwf, consts, createStatement
+    - Add ATTR_DEFAULT_FETCH_MODE, ATTR_PERSISTENT, or see why it was not added, rollback, and maybe even updateViews, createStatement, fetchRows, and the run commands 
+- create own templating engine, check it
+- find a way to have stan check that variables conform to models
+- find a way to have stan check that paths are valid
+- add mf features
+- improve navigation
+- make mf faster with api?
+- add more content automatically

@@ -25,6 +25,12 @@ final class SlugTest extends TestCase
         );
     }
 
+    public function testTransformedValueIsAlwaysValidOrEmpty(): void
+    {
+        self::assertSame('', Slug::transform('!!!'));
+        self::assertSame(str_repeat('a', 254), Slug::transform(str_repeat('a', 254) . ' b'));
+    }
+
     public function testUnderscoreTransform(): void
     {
         self::assertEquals(

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace LMWF\Form\Transformer;
 
-use Psr\Http\Message\UploadedFileInterface;
-
 /**
  * Transforms the data submitted with a POST request from its PHP representation
  * (parsedBody) to its representation in the app (formData).
@@ -27,10 +25,13 @@ interface IFormTransformer
      * string and not to null.
      *
      * @param parsedpayload $parsedPayload
-     * @param array<string, array<string, UploadedFileInterface>|UploadedFileInterface> $uploadedFiles
-     * @return mixed The submitted value converted to the app data format, or
-     * null if the user submitted a value evaluating to null.
-     * @throws \LMWF\Form\Exceptions\MissingInputException If no value was submitted for the field.
+     * @param array<mixed> $uploadedFiles Contains UploadedFileInterface
+     * objects, but the user chooses the keys and how arrays are nested.
+     * @return mixed The submitted value converted to the app data format, null
+     * if the user submitted a value evaluating to null, a FormIssue if the form
+     * must be refused as a whole (e.g. if the field is missing), or, if the user
+     * can correct the value, an object that the validator refuses (e.g.
+     * InvalidDateTime). Nothing that a user submits can cause an exception.
      */
     public function transformSubmittedData(array $parsedPayload, array $uploadedFiles): mixed;
 }

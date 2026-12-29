@@ -25,6 +25,8 @@ final readonly class ErrorControllerConf
      * @param errorcontroller $methodNotSupported
      * @param errorcontroller $notFound
      * @param errorcontroller $notLoggedIn
+     * @param ?errorcontroller $malformedForm By default, $defaultError.
+     * @param ?errorcontroller $wrongCsrf By default, $defaultError.
      */
     public function __construct(
         public string|Closure $alreadyLoggedIn,
@@ -32,6 +34,8 @@ final readonly class ErrorControllerConf
         public string|Closure $methodNotSupported,
         public string|Closure $notFound,
         public string|Closure $notLoggedIn,
+        public null|string|Closure $malformedForm = null,
+        public null|string|Closure $wrongCsrf = null,
     ) {
     }
 }

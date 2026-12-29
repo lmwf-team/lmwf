@@ -8,7 +8,7 @@ use LMWF\DataStructures\AppList;
 use LMWF\DataStructures\AppPosIntArray;
 use LMWF\DataStructures\AppObject;
 
-final class CollectionFactory
+final readonly class CollectionFactory
 {
     /**
      * @param list<mixed> $list

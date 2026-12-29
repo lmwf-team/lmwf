@@ -26,7 +26,7 @@ use ReflectionFunction;
  * @phpstan-import-type controllerfunction from PageConf
  * @phpstan-import-type errorcontroller from ErrorControllerConf
  */
-final class HttpRequestHandler
+final readonly class HttpRequestHandler
 {
     public const SUPPORTED_METHODS = [
         'GET',
@@ -107,12 +107,15 @@ final class HttpRequestHandler
         ServerRequestInterface $request,
         ControllerIssue $issue,
     ): ResponseInterface {
+        $errorControllers = $this->httpConf->errorControllers;
         $controller = match ($issue->code) {
-            ControllerIssueCode::AccessDenied => $this->httpConf->errorControllers->notLoggedIn,
-            ControllerIssueCode::AlreadyAuthenticated => $this->httpConf->errorControllers->alreadyLoggedIn,
-            ControllerIssueCode::ResourceNotFound => $this->httpConf->errorControllers->notFound,
-            ControllerIssueCode::UnsupportedMethod => $this->httpConf->errorControllers->methodNotSupported,
-            ControllerIssueCode::Unspecified => $this->httpConf->errorControllers->defaultError,
+            ControllerIssueCode::AccessDenied => $errorControllers->notLoggedIn,
+            ControllerIssueCode::AlreadyAuthenticated => $errorControllers->alreadyLoggedIn,
+            ControllerIssueCode::MalformedForm => $errorControllers->malformedForm ?? $errorControllers->defaultError,
+            ControllerIssueCode::ResourceNotFound => $errorControllers->notFound,
+            ControllerIssueCode::UnsupportedMethod => $errorControllers->methodNotSupported,
+            ControllerIssueCode::Unspecified => $errorControllers->defaultError,
+            ControllerIssueCode::WrongCsrf => $errorControllers->wrongCsrf ?? $errorControllers->defaultError,
         };
 
         Log::info("Controller issue code is '{$issue->code->name}', handled by '{$this->getControllerName($controller)}'.");

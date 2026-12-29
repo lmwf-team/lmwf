@@ -7,7 +7,7 @@ namespace LMWF\File;
 use LMWF\DataStructures\Filename;
 use LMWF\File\Struct\FileConf;
 
-final class FileService
+final readonly class FileService
 {
     const int IMG_RANDOM_NUMBER_MAX = 9999;
 

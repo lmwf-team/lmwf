@@ -2,6 +2,60 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 4.1.0 - Unreleased
+
+Exceptions are now only used for mistakes in the code and problems with the server: nothing that a user submits in a form should cause one anymore. This requires changes in the apps that use forms: see [Upgrading from 4.0 to 4.1](#upgrading-from-40-to-41).
+
+### Added
+
+- Form: `FormIssue`, returned when a form must be refused as a whole (wrong CSRF token, missing field, impossible value).
+- Form: `InvalidUploadedFile`, for a file that is too big, partially uploaded, or not an image. It is refused by the validator, like `InvalidDateTime`.
+- Form: `InvalidInt`, for a number field whose value is not an integer. It is refused by the validator.
+- Http: `ControllerIssueCode::MalformedForm` and `ControllerIssueCode::WrongCsrf`, with their own optional controllers in `ErrorControllerConf`. By default, `defaultError` is used.
+- DataStructures: `Filename::tryFromString()`, which returns null if the filename is not valid.
+
+### Changed
+
+- Form: the transformers return a `FormIssue` instead of throwing an exception.
+- Form: ignoring the result of `ArrayTransformer` or `CsrfTransformer` is an error (`#[\NoDiscard]`), as it is the result of checking the CSRF token.
+- Session: `SessionManager::getCustom()` returns null if the value is not in the session (e.g. because it expired), instead of throwing an exception.
+- Classes without mutable state are readonly.
+
+### Fixed
+
+- A title from which no slug can be created (e.g. `!!!`), or whose slug was cut just after a hyphen, no longer causes an exception.
+- An invalid number is refused, instead of being saved as 0 or as the closest integer.
+- Text that is not valid UTF-8, and dates that the database cannot store, are refused before reaching the database.
+- Images wider or higher than what WebP allows, and unexpected lists of files, are refused instead of causing an exception.
+
+### Removed
+
+- Form: the exceptions of `LMWF\Form\Exceptions`.
+- Http: `UnsupportedMethodException`, `IHttpException`, `InvalidRouteConfException`, `RootRouteWithDefaultControllerException`, `RouteNotFoundException` and `RoutingError`, which were not used.
+
+## Upgrading from 4.0 to 4.1
+
+`ArrayTransformer::transformSubmittedData()` returns `array|FormIssue`. **Check the result every time, even if the form has no field**: nothing else prevents a form with a wrong CSRF token from being processed.
+
+```php
+$formData = $form->transformSubmittedData($request->getParsedBody(), $request->getUploadedFiles());
+if ($formData instanceof FormIssue) {
+    return new ControllerIssue(match ($formData->code) {
+        FormIssueCode::MalformedInput => ControllerIssueCode::MalformedForm,
+        FormIssueCode::WrongCsrf => ControllerIssueCode::WrongCsrf,
+    });
+}
+```
+
+- PHPStan reports the results that are not checked from level 7, except where the value is given as `mixed` (e.g. to a template).
+- Remove any `catch` of `WrongCsrfException` or `MissingInputException`: they no longer exist, so it would silently never be executed.
+- Set `malformedForm` and `wrongCsrf` in `ErrorControllerConf` to give a useful message to the user.
+- `ImgFileTransformer` can return an `InvalidUploadedFile`, including inside the list if several files are submitted. Always validate the data of a form before using it, and do not display that value in the form.
+- `IntTransformer` can return an `InvalidInt`, which must not be displayed in the form either.
+- `SessionManager::getCustom()` can return null.
+- A class extending `AbstractStringTransformer` or `AbstractNamedTransformer` must be readonly.
+- A request bigger than PHP's `post_max_size` is a `MalformedInput`, as PHP ignores all its fields.
+
 ## 4.0.0 - 2026-12-28
 
 This version contains many breaking changes: see [Upgrading from 3.x to 4.0](#upgrading-from-3x-to-40).

@@ -72,6 +72,18 @@ final readonly class Filename implements Stringable
         return new self($parts[0], $parts[1]);
     }
 
+    /**
+     * @return ?self Null if the filename is not valid.
+     */
+    public static function tryFromString(string $filename): ?self
+    {
+        try {
+            return self::fromString($filename);
+        } catch (InvalidArgumentException | UnexpectedValueException) {
+            return null;
+        }
+    }
+
     public function getFilename(): string
     {
         return "{$this->basename}.{$this->ext}";

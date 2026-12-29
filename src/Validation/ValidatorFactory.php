@@ -17,7 +17,7 @@ use LMWF\Constraint\Struct\ListModel;
 use LMWF\Constraint\Struct\StringEnumModel;
 use LMWF\Constraint\Struct\StringModel;
 
-final class ValidatorFactory
+final readonly class ValidatorFactory
 {
     public function create(IModel $model): ITypeValidator
     {

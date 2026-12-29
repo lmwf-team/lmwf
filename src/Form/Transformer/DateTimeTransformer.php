@@ -6,21 +6,29 @@ namespace LMWF\Form\Transformer;
 
 use DateMalformedStringException;
 use DateTimeImmutable;
+use LMWF\Form\Struct\FormIssue;
 use LMWF\Form\Struct\InvalidDateTime;
 
-final class DateTimeTransformer extends AbstractStringTransformer implements IFormTransformer
+final readonly class DateTimeTransformer extends AbstractStringTransformer implements IFormTransformer
 {
+    /**
+     * MySQL and MariaDB cannot store the years after this one.
+     */
+    private const int YEAR_MAX = 9999;
+
     #[\Override]
-    public function transformSubmittedData(array $parsedPayload, array $uploadedFiles): null|DateTimeImmutable|InvalidDateTime
+    public function transformSubmittedData(array $parsedPayload, array $uploadedFiles): null|DateTimeImmutable|FormIssue|InvalidDateTime
     {
         $submittedStr = parent::extractTextInput($parsedPayload);
-        if (null === $submittedStr) {
-            return null;
+        if (!is_string($submittedStr)) {
+            return $submittedStr;
         }
         try {
-            return new DateTimeImmutable($submittedStr);
+            $date = new DateTimeImmutable($submittedStr);
         } catch (DateMalformedStringException) {
             return new InvalidDateTime($submittedStr);
         }
+        $year = (int) $date->format('Y');
+        return $year >= 0 && $year <= self::YEAR_MAX ? $date : new InvalidDateTime($submittedStr);
     }
 }

@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace LMWF\Form\Transformer;
 
-use UnexpectedValueException;
+use LMWF\Form\Enum\FormIssueCode;
+use LMWF\Form\Struct\FormIssue;
 
-final class CheckboxTransformer implements IFormTransformer
+final readonly class CheckboxTransformer implements IFormTransformer
 {
     public function __construct(
         private string $name,
@@ -14,7 +15,7 @@ final class CheckboxTransformer implements IFormTransformer
     }
 
     #[\Override]
-    public function transformSubmittedData(array $parsedPayload, array $uploadedFiles): bool
+    public function transformSubmittedData(array $parsedPayload, array $uploadedFiles): bool|FormIssue
     {
         if (!key_exists($this->name, $parsedPayload)) {
             return false;
@@ -22,6 +23,6 @@ final class CheckboxTransformer implements IFormTransformer
         if ('on' === $parsedPayload[$this->name]) {
             return true;
         }
-        throw new UnexpectedValueException("Unexpected value submitted for field with name {$this->name}.");
+        return new FormIssue(FormIssueCode::MalformedInput, $this->name);
     }
 }
