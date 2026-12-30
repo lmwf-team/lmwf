@@ -7,7 +7,7 @@ namespace LMWF\SearchEngine;
 final readonly class SearchEngine
 {
     /**
-     * @param array<string, string> $result
+     * @param array<string, mixed> $result Only the strings are searched.
      * @param list<Searchable> $searchables
      * @return float 0 if nothing matches, or if the query has no keywords.
      */

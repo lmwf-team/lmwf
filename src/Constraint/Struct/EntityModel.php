@@ -24,7 +24,7 @@ final readonly class EntityModel extends ArrayModel
      * An associative list of properties, or a function returning it, which
      * receives the model being created. The latter is for models that refer to
      * themselves.
-     * @param string $idKey The key of the property identifying entities of the
+     * @param non-decimal-int-string $idKey The key of the property identifying entities of the
      * same model.
      * @param bool $isNullable Whether the entity is nullable.
      * @todo Check that property keys are strings.

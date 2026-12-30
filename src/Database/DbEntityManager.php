@@ -273,6 +273,7 @@ final readonly class DbEntityManager
 
     /**
      * @param list<dbrow> $dbRows
+     * @return AppList<AppObject<mixed>>
      */
     public function convertDbRowsToEntityList(array $dbRows, EntityModel $itemModel): AppList
     {
@@ -292,9 +293,9 @@ final readonly class DbEntityManager
      * Perform an outer join on two result sets, as if the two were issued from
      * an outer join request.
      *
-     * @param list<array> $dbRowsLeft A list of rows returned from the database.
-     * @param list<array> $dbRowsRight A list of rows returned from the database.
-     * @return list<array> A list of rows with $dbRowsRight appended to $dbRowsLeft,
+     * @param list<dbrow> $dbRowsLeft A list of rows returned from the database.
+     * @param list<dbrow> $dbRowsRight A list of rows returned from the database.
+     * @return list<dbrow> A list of rows with $dbRowsRight appended to $dbRowsLeft,
      * and with each row having all the same columns.
      */
     public function outerJoinDbRows(array $dbRowsLeft, array $dbRowsRight): array
