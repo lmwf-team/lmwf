@@ -7,6 +7,7 @@ namespace LMWF\Tests\DataStructures;
 use InvalidArgumentException;
 use LMWF\DataStructures\AppList;
 use LMWF\DataStructures\AppObject;
+use LMWF\DataStructures\Exceptions\UnexpectedPropertyType;
 use LMWF\DataStructures\Factory\CollectionFactory;
 use OutOfBoundsException;
 use PHPUnit\Framework\TestCase;
@@ -56,6 +57,29 @@ final class AppObjectTest extends TestCase
         self::assertInstanceOf(AppList::class, $appObject['items']);
         self::assertInstanceOf(AppObject::class, $appObject['items'][0]);
         self::assertInstanceOf(AppObject::class, $appObject['items'][1]);
+    }
+
+    public function testNullableProperties(): void
+    {
+        $child = new AppObject(['id' => 'child']);
+        $appObject = new AppObject(['child' => $child, 'name' => 'Name', 'nothing' => null]);
+        self::assertSame($child, $appObject->getNullableObject('child', AppObject::class));
+        self::assertNull($appObject->getNullableObject('nothing', AppObject::class));
+        self::assertSame('Name', $appObject->getNullableScalar('name', 'string'));
+        self::assertNull($appObject->getNullableScalar('nothing', 'string'));
+    }
+
+    public function testListOfItemsOfClass(): void
+    {
+        $items = new AppList([new AppObject(['id' => 1])]);
+        self::assertSame($items, new AppObject(['items' => $items])->getAppListWithItemClass('items', AppObject::class));
+    }
+
+    public function testListOfItemsOfOtherClass(): void
+    {
+        $appObject = new AppObject(['items' => new AppList(['not an object'])]);
+        $this->expectException(UnexpectedPropertyType::class);
+        $appObject->getAppListWithItemClass('items', AppObject::class);
     }
 
     public function testNonExistingProperty(): void

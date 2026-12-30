@@ -112,6 +112,23 @@ abstract readonly class ImmutableArray implements ArrayAccess, Countable, IArray
     }
 
     /**
+     * @template T of object
+     * @param TKey $key
+     * @param class-string<T> $itemFqcn
+     * @return AppList<T>
+     */
+    public function getAppListWithItemClass(int|string $key, string $itemFqcn): AppList
+    {
+        $list = $this->getAppList($key);
+        foreach ($list as $subkey => $item) {
+            if (!$item instanceof $itemFqcn) {
+                throw new UnexpectedPropertyType("$key.$subkey", $itemFqcn, $item);
+            }
+        }
+        return $list;
+    }
+
+    /**
      * @param TKey $key
      * @return AppObject<mixed>
      */
@@ -274,7 +291,10 @@ abstract readonly class ImmutableArray implements ArrayAccess, Countable, IArray
     }
 
     /**
+     * @template T of object
      * @param TKey $key
+     * @param class-string<T> $fqcn
+     * @return ?T
      */
     public function getNullableObject(int|string $key, string $fqcn): mixed
     {
@@ -289,6 +309,8 @@ abstract readonly class ImmutableArray implements ArrayAccess, Countable, IArray
 
     /**
      * @param TKey $key
+     * @param string $type As returned by gettype().
+     * @return ($type is 'string' ? ?string : ($type is 'integer' ? ?int : mixed))
      */
     public function getNullableScalar(int|string $key, string $type): mixed
     {
