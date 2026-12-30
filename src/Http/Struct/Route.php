@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LMWF\Http\Struct;
 
+use BadMethodCallException;
 use DomainException;
 use InvalidArgumentException;
 use LMWF\ErrorHandling\Enum\ExceptionCode;
@@ -208,11 +209,14 @@ final readonly class Route
         return true;
     }
 
-    private function getParentOrThrow(): self
+    /**
+     * For routes that cannot be the root route, such as those of a controller.
+     */
+    public function getParentOrThrow(): self
     {
-        return $this->parent ?? throw new InvalidArgumentException(
-            'The root route cannot inherit settings as it has no parent.',
-            ExceptionCode::HTTP_STRUCT_ROUTE_ROOT_ROUTE_CANNOT_INHERIT->value,
+        return $this->parent ?? throw new BadMethodCallException(
+            'The root route has no parent, so it cannot inherit settings.',
+            ExceptionCode::HTTP_STRUCT_ROUTE_ROOT_ROUTE_HAS_NO_PARENT->value,
         );
     }
 }

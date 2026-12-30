@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
-## 4.1.0 - Unreleased
+## 4.1.0 - 2026-12-30
 
 Exceptions are now only used for mistakes in the code and problems with the server: nothing that a user submits in a form should cause one anymore. This requires changes in the apps that use forms: see [Upgrading from 4.0 to 4.1](#upgrading-from-40-to-41).
 
@@ -14,6 +14,8 @@ Exceptions are now only used for mistakes in the code and problems with the serv
 - Http: `ControllerIssueCode::MalformedForm` and `ControllerIssueCode::WrongCsrf`, with their own optional controllers in `ErrorControllerConf`. By default, `defaultError` is used.
 - ErrorHandling: every exception has a unique code, listed in `ExceptionCode`. PHP errors that `Kernel` turns into exceptions have the code `KERNEL_PHP_ERROR`.
 - DataStructures: `Filename::tryFromString()`, which returns null if the filename is not valid.
+- DataStructures: `ImmutableArray::getAppListWithItemClass()`.
+- Http: `Route::getParentOrThrow()`, for the controllers that need the parent of their route.
 - The coding style is described in `CODING_STYLE.md`, and websites can use its PHPStan rules (`dev/phpstan/rules.neon`) and its PHP_CodeSniffer rules (`dev/phpcs/ruleset.xml`).
 
 ### Changed

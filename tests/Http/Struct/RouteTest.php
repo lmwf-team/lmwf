@@ -77,7 +77,7 @@ final class RouteTest extends TestCase
 
     public function testConstructorWhenRootInherits(): void
     {
-        $this->expectExceptionCode(ExceptionCode::HTTP_STRUCT_ROUTE_ROOT_ROUTE_CANNOT_INHERIT->value);
+        $this->expectExceptionCode(ExceptionCode::HTTP_STRUCT_ROUTE_ROOT_ROUTE_HAS_NO_PARENT->value);
         new Route(new RouteDef(), parent: null, seg: '');
     }
 
