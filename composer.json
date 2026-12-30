@@ -15,7 +15,8 @@
     "type": "library",
     "autoload": {
         "psr-4": {
-            "LMWF\\": "src/"
+            "LMWF\\": "src/",
+            "LMWF\\PHPStan\\": "dev/phpstan/src/"
         }
     },
     "autoload-dev": {
@@ -55,9 +56,14 @@
         "slevomat/coding-standard": "^8.32"
     },
     "suggest": {
+        "ergebnis/phpstan-rules": "Required to check a website with LMWF's coding style (see CODING_STYLE.md).",
         "ext-fileinfo": "Required by the File module, to list uploaded images.",
         "ext-gd": "Required to handle uploaded images and create thumbnails (with WebP support).",
         "ext-pdo": "Required by the Database module.",
-        "ext-pdo_mysql": "Required by the Database module, to connect to MySQL or MariaDB."
+        "ext-pdo_mysql": "Required by the Database module, to connect to MySQL or MariaDB.",
+        "phpstan/phpstan": "Required to check a website with LMWF's coding style (see CODING_STYLE.md).",
+        "phpstan/phpstan-strict-rules": "Required to check a website with LMWF's coding style (see CODING_STYLE.md).",
+        "slevomat/coding-standard": "Required to check a website with LMWF's coding style (see CODING_STYLE.md).",
+        "squizlabs/php_codesniffer": "Required to check a website with LMWF's coding style (see CODING_STYLE.md)."
     }
 }

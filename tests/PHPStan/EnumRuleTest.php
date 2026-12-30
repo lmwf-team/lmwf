@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\PHPStan;
 
+use LMWF\PHPStan\EnumRule;
+use LMWF\PHPStan\RulesConf;
+use LMWF\Tests\PHPStan\Fixture\ExceptionCode\Code;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
@@ -20,12 +23,13 @@ final class EnumRuleTest extends RuleTestCase
             ['LMWF\Fixture\Enum\NotAnEnum is in an Enum namespace, but is not an enum.', 15],
             ['LMWF\Fixture\Enum\AnInterface is in an Enum namespace, but is not an enum.', 19],
             ['LMWF\Fixture\Enum\Sub\InSubNamespace is in an Enum namespace, but is not an enum.', 25],
+            ['LMWF\Fixture\Enumeration\EnumElsewhere is an enum, but is not in an Enum namespace.', 35],
         ]);
     }
 
     #[\Override]
     protected function getRule(): Rule
     {
-        return new EnumRule();
+        return new EnumRule(new RulesConf(__DIR__ . '/Fixture', Code::class));
     }
 }

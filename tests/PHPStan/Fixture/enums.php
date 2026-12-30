@@ -32,8 +32,6 @@ final readonly class NotInEnumNamespace
 {
 }
 
-namespace LMWF\Tests\Fixture\Enum;
-
-final readonly class InTests
+enum EnumElsewhere
 {
 }

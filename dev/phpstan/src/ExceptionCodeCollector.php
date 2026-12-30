@@ -2,23 +2,22 @@
 
 declare(strict_types=1);
 
-namespace LMWF\Tests\PHPStan;
+namespace LMWF\PHPStan;
 
-use LMWF\ErrorHandling\Enum\ExceptionCode;
 use PhpParser\Node;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PHPStan\Analyser\Scope;
 use PHPStan\Collectors\Collector;
 
 /**
- * Collects the uses of the cases of `ExceptionCode` in a folder (by default, `src`), for `UniqueExceptionCodeRule`.
+ * Collects the uses of the exception codes in the source folder, for `UniqueExceptionCodeRule`.
  *
  * @implements Collector<ClassConstFetch, array{string, int}>
  */
 final readonly class ExceptionCodeCollector implements Collector
 {
     public function __construct(
-        private string $dirPath = __DIR__ . '/../../src',
+        private RulesConf $conf,
     ) {
     }
 
@@ -35,9 +34,9 @@ final readonly class ExceptionCodeCollector implements Collector
     public function processNode(Node $node, Scope $scope): ?array
     {
         if (
-            !str_starts_with($scope->getFile(), realpath($this->dirPath) . '/')
+            !$this->conf->isInSrc($scope->getFile())
             || !$node->class instanceof Node\Name
-            || ExceptionCode::class !== $node->class->toString()
+            || $this->conf->exceptionCode !== $node->class->toString()
             || !$node->name instanceof Node\Identifier
         ) {
             return null;

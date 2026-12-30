@@ -1,23 +1,13 @@
 includes:
-    - ../../vendor/ergebnis/phpstan-rules/rules.neon
-    - ../../vendor/phpstan/phpstan-strict-rules/rules.neon
+    - rules.neon
     - ../../vendor/spaze/phpstan-disallowed-calls/extension.neon
-rules:
-    - LMWF\Tests\PHPStan\EnumRule
-    - LMWF\Tests\PHPStan\ExceptionCodeRule
-    - LMWF\Tests\PHPStan\SrcFileRule
-    - LMWF\Tests\PHPStan\StructRule
-    - LMWF\Tests\PHPStan\UniqueExceptionCodeRule
-services:
-    -
-        class: LMWF\Tests\PHPStan\ExceptionCodeCollector
-        tags:
-            - phpstan.collector
 parameters:
-    level: 10
+    lmwf:
+        exceptionCode: LMWF\ErrorHandling\Enum\ExceptionCode
     paths:
         - ../../src
         - ../../tests
+        - src
     excludePaths:
         # Invalid on purpose, to test our rules.
         - ../../tests/PHPStan/Fixture
@@ -28,45 +18,9 @@ parameters:
             identifiers:
                 - expr.resultUnused
                 - argument.type
-                - property.uninitialized
             path: ../../tests
-    checkMissingCallableSignature: true
-    checkMissingOverrideMethodAttribute: true
-    checkMissingOverridePropertyAttribute: true
-    checkUninitializedProperties: true
-    reportUnsafeArrayStringKeyCasting: 'prevent'
-    treatPhpDocTypesAsCertain: false
-    stubFiles:
-        - stubs/ContainerInterface.stub
     ergebnis:
-        noPhpstanIgnore:
-            enabled: false
-        declareStrictTypes:
-            enabled: true
-        noNamedArgument:
-            enabled: false
-        noExtends:
-            enabled: false
-        noTernary:
-            enabled: false
-        noSwitch:
-            enabled: false
-        noParameterWithNullDefaultValue:
-            enabled: false
-        noParameterWithNullableTypeDeclaration:
-            enabled: false
-        noNullableReturnTypeDeclaration:
-            enabled: false
-        noConstructorParameterWithDefaultValue:
-            enabled: false
-        finalInAbstractClass:
-            enabled: false
-        noAssignByReference:
-            enabled: false
         final:
-            enabled: true
             classesNotRequiredToBeAbstractOrFinal:
                 # Thrown as is, and extended by NullDbDataNotAllowedException.
                 - LMWF\Database\Exceptions\InvalidDbDataException
-        noParameterWithContainerTypeDeclaration:
-            enabled: false

@@ -63,10 +63,3 @@ class NotInStructNamespace
 {
     private int $a = 1;
 }
-
-namespace LMWF\Tests\Fixture\Struct;
-
-class InTests
-{
-    private int $a = 1;
-}

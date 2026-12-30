@@ -1,18 +1,11 @@
 <?xml version="1.0"?>
 <ruleset name="LMWF">
-    <!-- Relative to PHP_CodeSniffer's folder. -->
-    <config name="installed_paths" value="../../slevomat/coding-standard"/>
-    <rule ref="PSR12"/>
-    <rule ref="SlevomatCodingStandard.Namespaces.UnusedUses">
-        <properties>
-            <!-- Classes that are only named in PHPDoc types are used. -->
-            <property name="searchAnnotations" value="true"/>
-        </properties>
-    </rule>
+    <rule ref="./ruleset.xml"/>
     <!-- PSR-4: the name and namespace of a class match its path. -->
     <rule ref="SlevomatCodingStandard.Files.TypeNameMatchesFileName">
         <properties>
             <property name="rootNamespaces" type="array">
+                <element key="dev/phpstan/src" value="LMWF\PHPStan"/>
                 <element key="src" value="LMWF"/>
                 <element key="tests" value="LMWF\Tests"/>
             </property>

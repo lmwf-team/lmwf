@@ -79,10 +79,11 @@ The library contains several folders:
 
 This folder contains scripts that checks the library against most of its rules. The goal is to check against as many rules as possible. For instance, `psr12.sh` checks that all the PHP code follows the PSR-12 style, `stan.sh` checks the code against PHP Stan strict settings, for the use of strict types, etc.
 
+`dev/phpstan/rules.neon`, `dev/phpstan/src` (LMWF's own PHPStan rules) and `dev/phpcs/ruleset.xml` can also be used by websites, see [CODING_STYLE.md](CODING_STYLE.md).
+
 ### Core code
 
-The `src/` folder only contains PHP files organized into folders. Each folder correspond to a namespace and each PHP file defines a PHP class, interface, or enum, and nothing else. Checked by 
-`SrcFileRule.php`.
+The `src/` folder only contains PHP files organized into folders. Each folder correspond to a namespace and each PHP file defines a PHP class, interface, or enum, and nothing else. Checked by `SrcFolderRule` and `SrcFileRule` (`dev/phpstan/src`).
 
 #### Modules
 
@@ -90,23 +91,17 @@ The `src/` folder only contains PHP files organized into folders. Each folder co
 - LMWF is composed of multiple modules, meaning namespaces directly under `LMWF`, except for `Kernel` and `KernelConf` (for now). The dependencies between modules must not be cyclic, and are defined in `deptrac.yml`. Checked by deptrac.
 - A module is meant to correspond to a feature or group of features available to the developer that makes sense in itself and not only in the context of another module.
 - A module defines its own settings in a class (e.g. `FileConf`), received through constructors. It must never depend on the app's global configuration.
-- Each module's structs (final, readonly class with only public properties) must go in its `Struct` sub-namespace, and each module's enums must go in its 'Enum' sub-namespace. Checked by `StructRule` and `EnumRule` (`tests/PHPStan`): anything in these sub-namespaces must be a struct (or an interface or abstract class for structs) or an enum, respectively.
+- Each module's structs (final, readonly class with only public properties) must go in its `Struct` sub-namespace, and each module's enums must go in its `Enum` sub-namespace. Checked by `StructRule` and `EnumRule` (`dev/phpstan/src`), except that a struct outside of `Struct` is not reported.
 
 #### PHP Code
 
-- Classes must be final, or abstract if they are meant to be extended. Checked by ergebnis/phpstan-rules's "final"; exceptions are listed in `dev/phpstan/phpstan.neon`.
-- Prefer immutable classes, make classes readonly. Checked by @todo.
-- Use `declare(strict_types=1)` at the top of every PHP file. Checked by ergebnis's "declareStrictTypes".
-- Adhere to PSR-12 coding standard. Checked by phpcs (`dev/psr12.sh`).
-- Remove unused imports (`use`). Checked by phpcs with a sniff from slevomat/coding-standard (`dev/psr12.sh`), and fixed by `dev/fixstyle.sh`.
-- Follow the PSR-4 organisation. Checked by phpcs with a sniff from slevomat/coding-standard (`dev/psr12.sh`).
-- `src/` must only contain PHP files, each with one class, interface or enum and nothing else. Checked by `SrcFileRule` (`tests/PHPStan`), and by `dev/psr12.sh` for the files that are not PHP files.
-- Use return types rather than exceptions for anything that is not a developer's mistake (see core value #8). Checked by @todo.
-- Give a code from `ExceptionCode` to each exception, and use each code only once, so that a code is enough to find where an exception comes from. An exception class can set the code itself (e.g. `UnexpectedPropertyType`). Checked by `ExceptionCodeRule` and `UniqueExceptionCodeRule` (`tests/PHPStan`).
-- Follow the dependency injection model: a class receives the services and the settings it needs through its constructor, and must not use global or static state. It must not fetch them from the container either, except to instantiate the classes named in the configuration (controllers, repositories, role provider). The only exceptions are `Log`, which is static and initialized by `Kernel`, and `Profiler`, which only adds up durations: they can be needed anywhere (`Log` itself uses `Profiler`) and never change a result, so injecting them would only make constructors longer. Checked by @todo.
-- Store data in structs: final readonly classes with public properties, which check their values in their constructor and do not depend on any service. Those shared by several modules are in the `DataStructures` module.
-- Runtime errors should be limited, attempt to have as much as possible validable statically.
+The code follows the rules of [CODING_STYLE.md](CODING_STYLE.md), which websites can use too. They are checked by `dev/psr12.sh` (fixed by `dev/fixstyle.sh`) and `dev/stan.sh`. In addition:
 
+- The exceptions to the rule about final classes are listed in `dev/phpstan/phpstan.neon`.
+- The codes of the exceptions are the cases of `ExceptionCode`.
+- Only the classes named in the configuration (controllers, repositories, role provider) are fetched from the container. The only static classes are `Log`, which is initialized by `Kernel`, and `Profiler`, which only adds up durations: they can be needed anywhere (`Log` itself uses `Profiler`) and never change a result, so injecting them would only make constructors longer.
+- The structs shared by several modules are in the `DataStructures` module.
+- Runtime errors should be limited, attempt to have as much as possible validable statically.
 
 ### Scripting
 

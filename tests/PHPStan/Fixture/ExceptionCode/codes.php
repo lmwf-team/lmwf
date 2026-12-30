@@ -6,13 +6,13 @@ namespace LMWF\Fixture\ExceptionCode;
 
 use Exception;
 use InvalidArgumentException;
-use LMWF\ErrorHandling\Enum\ExceptionCode;
+use LMWF\Tests\PHPStan\Fixture\ExceptionCode\Code;
 
 final class SetsItsOwnCode extends Exception
 {
     public function __construct()
     {
-        parent::__construct('Message', ExceptionCode::DATASTRUCTURES_SLUG_INVALID->value);
+        parent::__construct('Message', Code::UsedTwice->value);
     }
 }
 
@@ -36,8 +36,8 @@ function valid(Exception $e): never
 {
     new \stdClass();
     new SetsItsOwnCode();
-    new ForwardsCode(ExceptionCode::DATASTRUCTURES_KEYNAME_EMPTY->value);
-    new InvalidArgumentException(code: ExceptionCode::DATASTRUCTURES_SLUG_INVALID->value);
+    new ForwardsCode(Code::UsedOnce->value);
+    new InvalidArgumentException(code: Code::UsedTwice->value);
     throw $e;
 }
 

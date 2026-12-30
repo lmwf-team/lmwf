@@ -14,6 +14,7 @@ Exceptions are now only used for mistakes in the code and problems with the serv
 - Http: `ControllerIssueCode::MalformedForm` and `ControllerIssueCode::WrongCsrf`, with their own optional controllers in `ErrorControllerConf`. By default, `defaultError` is used.
 - ErrorHandling: every exception has a unique code, listed in `ExceptionCode`. PHP errors that `Kernel` turns into exceptions have the code `KERNEL_PHP_ERROR`.
 - DataStructures: `Filename::tryFromString()`, which returns null if the filename is not valid.
+- The coding style is described in `CODING_STYLE.md`, and websites can use its PHPStan rules (`dev/phpstan/rules.neon`) and its PHP_CodeSniffer rules (`dev/phpcs/ruleset.xml`).
 
 ### Changed
 

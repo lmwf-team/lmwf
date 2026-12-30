@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace LMWF\Tests\PHPStan;
+namespace LMWF\PHPStan;
 
-use LMWF\ErrorHandling\Enum\ExceptionCode;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PHPStan\Analyser\Scope;
@@ -14,15 +13,15 @@ use PHPStan\Rules\RuleErrorBuilder;
 use Throwable;
 
 /**
- * Checks that each exception created in a folder (by default, `src`) has a code that is a case of `ExceptionCode`. An
- * exception class can also set the code itself, by giving it to its parent's constructor.
+ * Checks that each exception created in the source folder has a code that is a case of the project's enum of exception
+ * codes. An exception class can also set the code itself, by giving it to its parent's constructor.
  *
  * @implements Rule<Expr\CallLike>
  */
 final readonly class ExceptionCodeRule implements Rule
 {
     public function __construct(
-        private string $dirPath = __DIR__ . '/../../src',
+        private RulesConf $conf,
     ) {
     }
 
@@ -35,7 +34,7 @@ final readonly class ExceptionCodeRule implements Rule
     #[\Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        if (!str_starts_with($scope->getFile(), realpath($this->dirPath) . '/')) {
+        if (!$this->conf->isInSrc($scope->getFile())) {
             return [];
         }
 
@@ -61,7 +60,7 @@ final readonly class ExceptionCodeRule implements Rule
             return [];
         }
         return [
-            RuleErrorBuilder::message("The code of {$class->getDisplayName()} must be the value of a case of ExceptionCode.")
+            RuleErrorBuilder::message("The code of {$class->getDisplayName()} must be the value of a case of {$this->conf->exceptionCode}.")
                 ->identifier('lmwf.exceptionCode')
                 ->build(),
         ];
@@ -103,6 +102,6 @@ final readonly class ExceptionCodeRule implements Rule
             && 'value' === $expr->name->toString()
             && $expr->var instanceof Expr\ClassConstFetch
             && $expr->var->class instanceof Node\Name
-            && ExceptionCode::class === $expr->var->class->toString();
+            && $this->conf->exceptionCode === $expr->var->class->toString();
     }
 }

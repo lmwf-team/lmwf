@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\PHPStan;
 
+use LMWF\PHPStan\SrcFileRule;
+use LMWF\PHPStan\RulesConf;
+use LMWF\Tests\PHPStan\Fixture\ExceptionCode\Code;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
@@ -42,6 +45,6 @@ final class SrcFileRuleTest extends RuleTestCase
     #[\Override]
     protected function getRule(): Rule
     {
-        return new SrcFileRule(self::DIR);
+        return new SrcFileRule(new RulesConf(self::DIR, Code::class));
     }
 }

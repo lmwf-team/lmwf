@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\PHPStan;
 
+use LMWF\PHPStan\ExceptionCodeCollector;
+use LMWF\PHPStan\RulesConf;
+use LMWF\PHPStan\UniqueExceptionCodeRule;
+use LMWF\Tests\PHPStan\Fixture\ExceptionCode\Code;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
@@ -17,24 +21,25 @@ final class UniqueExceptionCodeRuleTest extends RuleTestCase
     public function testCodeUsedTwiceAndCodeNeverUsed(): void
     {
         $this->analyse([self::DIR . '/codes.php'], [
-            ['ExceptionCode::DATASTRUCTURES_PAGE_PARENT_MUST_BE_IN_HIERARCHY is never used.', 1],
-            ['ExceptionCode::DATASTRUCTURES_SLUG_INVALID is already used in codes.php:15.', 40],
+            ['The exception code NeverUsed is never used.', 1],
+            ['The exception code UsedTwice is already used in codes.php:15.', 40],
         ]);
     }
 
     #[\Override]
     protected function getRule(): Rule
     {
-        return new UniqueExceptionCodeRule([
-            'DATASTRUCTURES_KEYNAME_EMPTY',
-            'DATASTRUCTURES_PAGE_PARENT_MUST_BE_IN_HIERARCHY',
-            'DATASTRUCTURES_SLUG_INVALID',
-        ]);
+        return new UniqueExceptionCodeRule($this->createConf(), self::createReflectionProvider());
     }
 
     #[\Override]
     protected function getCollectors(): array
     {
-        return [new ExceptionCodeCollector(self::DIR)];
+        return [new ExceptionCodeCollector($this->createConf())];
+    }
+
+    private function createConf(): RulesConf
+    {
+        return new RulesConf(self::DIR, Code::class);
     }
 }

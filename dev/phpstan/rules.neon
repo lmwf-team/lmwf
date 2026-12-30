@@ -1,0 +1,68 @@
+# LMWF's coding style, for LMWF itself and for websites: see CODING_STYLE.md.
+includes:
+    - %rootDir%/../../ergebnis/phpstan-rules/rules.neon
+    - %rootDir%/../phpstan-strict-rules/rules.neon
+parametersSchema:
+    lmwf: structure([
+        exceptionCode: string()
+        srcPath: string()
+    ])
+rules:
+    - LMWF\PHPStan\EnumRule
+    - LMWF\PHPStan\ExceptionCodeRule
+    - LMWF\PHPStan\SrcFileRule
+    - LMWF\PHPStan\SrcFolderRule
+    - LMWF\PHPStan\StructRule
+    - LMWF\PHPStan\UniqueExceptionCodeRule
+services:
+    -
+        class: LMWF\PHPStan\ExceptionCodeCollector
+        tags:
+            - phpstan.collector
+    -
+        class: LMWF\PHPStan\RulesConf
+        arguments:
+            exceptionCode: %lmwf.exceptionCode%
+            srcPath: %lmwf.srcPath%
+parameters:
+    lmwf:
+        # exceptionCode: must be set by the project.
+        srcPath: %rootDir%/../../../src
+    level: 10
+    additionalConstructors:
+        - PHPUnit\Framework\TestCase::setUp
+    checkMissingCallableSignature: true
+    checkMissingOverrideMethodAttribute: true
+    checkMissingOverridePropertyAttribute: true
+    checkUninitializedProperties: true
+    reportUnsafeArrayStringKeyCasting: 'prevent'
+    treatPhpDocTypesAsCertain: false
+    stubFiles:
+        - stubs/ContainerInterface.stub
+    ergebnis:
+        noPhpstanIgnore:
+            enabled: false
+        declareStrictTypes:
+            enabled: true
+        noNamedArgument:
+            enabled: false
+        noExtends:
+            enabled: false
+        noTernary:
+            enabled: false
+        noSwitch:
+            enabled: false
+        noParameterWithNullDefaultValue:
+            enabled: false
+        noParameterWithNullableTypeDeclaration:
+            enabled: false
+        noNullableReturnTypeDeclaration:
+            enabled: false
+        noConstructorParameterWithDefaultValue:
+            enabled: false
+        finalInAbstractClass:
+            enabled: false
+        noAssignByReference:
+            enabled: false
+        noParameterWithContainerTypeDeclaration:
+            enabled: false

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace LMWF\Tests\PHPStan;
+namespace LMWF\PHPStan;
 
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
@@ -11,13 +11,18 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
 /**
- * Checks that the classes in the `Struct` sub-namespace of a module are structs: final (or abstract, if they are the
+ * Checks that the classes in a `Struct` namespace of the source folder are structs: final (or abstract, if they are the
  * base of other structs) readonly classes with only public properties. Interfaces are allowed.
  *
  * @implements Rule<InClassNode>
  */
 final readonly class StructRule implements Rule
 {
+    public function __construct(
+        private RulesConf $conf,
+    ) {
+    }
+
     #[\Override]
     public function getNodeType(): string
     {
@@ -28,7 +33,11 @@ final readonly class StructRule implements Rule
     public function processNode(Node $node, Scope $scope): array
     {
         $class = $node->getClassReflection();
-        if (preg_match('/^LMWF\\\\\w+\\\\Struct\\\\/', $class->getName()) !== 1 || $class->isInterface()) {
+        if (
+            !$this->conf->isInSrc($scope->getFile())
+            || !str_contains($class->getName(), '\\Struct\\')
+            || $class->isInterface()
+        ) {
             return [];
         }
 

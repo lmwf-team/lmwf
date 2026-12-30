@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace LMWF\Tests\PHPStan;
+namespace LMWF\PHPStan;
 
 use PhpParser\Node;
 use PhpParser\Node\Stmt;
@@ -13,14 +13,14 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
 /**
- * Checks that each PHP file of a folder (by default, `src`) contains a class, an interface or an enum, and nothing else.
+ * Checks that each PHP file of the source folder contains a class, an interface or an enum, and nothing else.
  *
  * @implements Rule<FileNode>
  */
 final readonly class SrcFileRule implements Rule
 {
     public function __construct(
-        private string $dirPath = __DIR__ . '/../../src',
+        private RulesConf $conf,
     ) {
     }
 
@@ -33,7 +33,7 @@ final readonly class SrcFileRule implements Rule
     #[\Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        if (!str_starts_with($scope->getFile(), realpath($this->dirPath) . '/')) {
+        if (!$this->conf->isInSrc($scope->getFile())) {
             return [];
         }
 

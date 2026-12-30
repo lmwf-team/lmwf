@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace LMWF\Tests\PHPStan;
 
+use LMWF\PHPStan\StructRule;
+use LMWF\PHPStan\RulesConf;
+use LMWF\Tests\PHPStan\Fixture\ExceptionCode\Code;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
@@ -31,6 +34,6 @@ final class StructRuleTest extends RuleTestCase
     #[\Override]
     protected function getRule(): Rule
     {
-        return new StructRule();
+        return new StructRule(new RulesConf(__DIR__ . '/Fixture', Code::class));
     }
 }
